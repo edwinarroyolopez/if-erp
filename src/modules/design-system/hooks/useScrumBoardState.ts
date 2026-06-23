@@ -1,12 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ScrumCardRecord, ScrumStatus } from "@/components/scrum/types";
-import { SCRUM_STATUS_OPTIONS } from "@/components/scrum/types";
+import { buildScrumColumns, createScrumCardRecord, moveScrumCard, normalizeScrumCards } from "@/components/scrum/state";
 import type { CreateScrumCardInput } from "@/components/scrum/create-scrum-card-modal";
+import type { ScrumCardRecord, ScrumStatus } from "@/components/scrum/types";
 import { scrumDemoCards, scrumDemoProjects } from "@/modules/design-system/data/scrumDemoData";
 
 const STORAGE_KEY = "inflight-design-system-scrum-board";
+
+export type ScrumActionResult = {
+  ok: boolean;
+  title: string;
+  text: string;
+  tone: "info" | "success" | "warning" | "danger";
+  card?: ScrumCardRecord;
+};
 
 type StoredScrumState = {
   selectedProjectId: string;
@@ -18,6 +26,7 @@ export function useScrumBoardState() {
   const [cards, setCards] = useState<ScrumCardRecord[]>(initialState.cards);
   const [selectedProjectId, setSelectedProjectId] = useState(initialState.selectedProjectId);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [simulateNextDropError, setSimulateNextDropError] = useState(false);
 
   useEffect(() => {
     if (!selectedProjectId) {
@@ -33,12 +42,8 @@ export function useScrumBoardState() {
   }, [cards, selectedProjectId]);
 
   const selectedProject = scrumDemoProjects.find((project) => project.id === selectedProjectId) ?? null;
-  const projectCards = selectedProject ? cards.filter((card) => card.projectId === selectedProject.id) : [];
-  const columns = SCRUM_STATUS_OPTIONS.map((option) => ({
-    status: option.value,
-    title: option.label,
-    cards: projectCards.filter((card) => card.status === option.value),
-  }));
+  const projectCards = selectedProject ? cards.filter((card) => card.projectId === selectedProject.id).sort((left, right) => left.order - right.order) : [];
+  const columns = selectedProject ? buildScrumColumns(cards, selectedProject.id) : [];
 
   const stats = [
     { label: "Total", value: projectCards.length, hint: "cards visibles" },
@@ -49,34 +54,83 @@ export function useScrumBoardState() {
 
   const createCard = (input: CreateScrumCardInput) => {
     if (!selectedProject) {
-      return null;
+      return {
+        ok: false,
+        title: "Proyecto no disponible",
+        text: "Selecciona un proyecto antes de crear la card.",
+        tone: "danger",
+      } satisfies ScrumActionResult;
     }
 
-    const nextCard: ScrumCardRecord = {
-      id: createCardId(),
-      projectId: selectedProject.id,
-      title: input.title,
-      description: input.description,
-      priority: input.priority,
-      status: input.status,
-      owner: input.owner,
-      estimate: input.estimate,
+    const nextState = createScrumCardRecord({
+      cards,
       createdAt: new Date().toISOString(),
-    };
+      id: createCardId(),
+      input,
+      projectId: selectedProject.id,
+    });
 
-    setCards((current) => [nextCard, ...current]);
-    return nextCard;
+    setCards(nextState.cards);
+
+    return {
+      ok: true,
+      title: "Card creada",
+      text: `${nextState.card.title} fue agregada a ${selectedProject.name}.`,
+      tone: "success",
+      card: nextState.card,
+    } satisfies ScrumActionResult;
   };
 
-  const moveCard = (cardId: string, status: ScrumStatus) => {
-    const targetCard = cards.find((card) => card.id === cardId && card.projectId === selectedProjectId);
-    if (!targetCard || targetCard.status === status) {
-      return null;
+  const moveCard = (cardId: string, status: ScrumStatus, toIndex?: number) => {
+    if (!selectedProjectId) {
+      return {
+        ok: false,
+        title: "Proyecto no disponible",
+        text: "No hay un proyecto activo para mover la card.",
+        tone: "danger",
+      } satisfies ScrumActionResult;
     }
 
-    const nextCard = { ...targetCard, status };
-    setCards((current) => current.map((card) => (card.id === cardId ? nextCard : card)));
-    return nextCard;
+    const currentCard = cards.find((card) => card.id === cardId && card.projectId === selectedProjectId);
+    if (!currentCard) {
+      return {
+        ok: false,
+        title: "Card no encontrada",
+        text: "La card ya no esta disponible en este proyecto.",
+        tone: "danger",
+      } satisfies ScrumActionResult;
+    }
+
+    if (simulateNextDropError) {
+      setSimulateNextDropError(false);
+      return {
+        ok: false,
+        title: "Drop revertido",
+        text: `Se simulo un error de persistencia y ${currentCard.title} volvio a su estado anterior.`,
+        tone: "danger",
+        card: currentCard,
+      } satisfies ScrumActionResult;
+    }
+
+    const nextState = moveScrumCard({ cards, cardId, projectId: selectedProjectId, toIndex, toStatus: status });
+    if (!nextState) {
+      return {
+        ok: false,
+        title: "Movimiento no aplicado",
+        text: "No fue posible resolver el destino de la card.",
+        tone: "warning",
+      } satisfies ScrumActionResult;
+    }
+
+    setCards(nextState.cards);
+
+    return {
+      ok: true,
+      title: "Card actualizada",
+      text: `${nextState.card.title} fue movida dentro del board actual.`,
+      tone: "success",
+      card: nextState.card,
+    } satisfies ScrumActionResult;
   };
 
   return {
@@ -84,14 +138,16 @@ export function useScrumBoardState() {
     columns,
     createCard,
     createModalOpen,
+    closeCreateModal: () => setCreateModalOpen(false),
     moveCard,
     openCreateModal: () => setCreateModalOpen(true),
-    closeCreateModal: () => setCreateModalOpen(false),
     projectCards,
     projects: scrumDemoProjects,
     selectedProject,
     selectedProjectId,
+    setSimulateNextDropError,
     setSelectedProjectId,
+    simulateNextDropError,
     stats,
   };
 }
@@ -107,7 +163,7 @@ function createCardId() {
 function readStoredScrumState(): StoredScrumState {
   if (typeof window === "undefined") {
     return {
-      cards: scrumDemoCards,
+      cards: normalizeScrumCards(scrumDemoCards),
       selectedProjectId: scrumDemoProjects[0]?.id ?? "",
     };
   }
@@ -115,7 +171,7 @@ function readStoredScrumState(): StoredScrumState {
   const rawState = window.localStorage.getItem(STORAGE_KEY);
   if (!rawState) {
     return {
-      cards: scrumDemoCards,
+      cards: normalizeScrumCards(scrumDemoCards),
       selectedProjectId: scrumDemoProjects[0]?.id ?? "",
     };
   }
@@ -124,7 +180,7 @@ function readStoredScrumState(): StoredScrumState {
     const parsedState = JSON.parse(rawState) as StoredScrumState;
 
     return {
-      cards: Array.isArray(parsedState.cards) && parsedState.cards.length ? parsedState.cards : scrumDemoCards,
+      cards: Array.isArray(parsedState.cards) && parsedState.cards.length ? normalizeScrumCards(parsedState.cards) : normalizeScrumCards(scrumDemoCards),
       selectedProjectId: scrumDemoProjects.some((project) => project.id === parsedState.selectedProjectId)
         ? parsedState.selectedProjectId
         : scrumDemoProjects[0]?.id ?? "",
@@ -133,7 +189,7 @@ function readStoredScrumState(): StoredScrumState {
     window.localStorage.removeItem(STORAGE_KEY);
 
     return {
-      cards: scrumDemoCards,
+      cards: normalizeScrumCards(scrumDemoCards),
       selectedProjectId: scrumDemoProjects[0]?.id ?? "",
     };
   }

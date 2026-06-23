@@ -14,11 +14,15 @@ import { useScrollSpy } from "@/modules/design-system/hooks/useScrollSpy";
 import { useThemePreference } from "@/modules/design-system/hooks/useThemePreference";
 import { AssessmentSection } from "@/modules/design-system/sections/AssessmentSection";
 import { DataDisplaySection } from "@/modules/design-system/sections/DataDisplaySection";
+import { DragAndDropSection } from "@/modules/design-system/sections/DragAndDropSection";
 import { EmptyStatesSection } from "@/modules/design-system/sections/EmptyStatesSection";
 import { EventsAiSection } from "@/modules/design-system/sections/EventsAiSection";
 import { FeedbackSection } from "@/modules/design-system/sections/FeedbackSection";
+import { FormsSection } from "@/modules/design-system/sections/FormsSection";
 import { FoundationsSection } from "@/modules/design-system/sections/FoundationsSection";
+import { InteractionSection } from "@/modules/design-system/sections/InteractionSection";
 import { KanbanSettingsSection } from "@/modules/design-system/sections/KanbanSettingsSection";
+import { ListsSection } from "@/modules/design-system/sections/ListsSection";
 import { ModalsSection } from "@/modules/design-system/sections/ModalsSection";
 import { OverviewSection } from "@/modules/design-system/sections/OverviewSection";
 import { ShellSection } from "@/modules/design-system/sections/ShellSection";
@@ -30,6 +34,7 @@ type ToastState = {
   open: boolean;
   title: string;
   text: string;
+  tone: "info" | "success" | "warning" | "danger";
 };
 
 const navigationIds = designSystemNavigationItems.map((item) => item.id);
@@ -37,7 +42,7 @@ const navigationIds = designSystemNavigationItems.map((item) => item.id);
 export function DesignSystemPageClient() {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [toast, setToast] = useState<ToastState>({ open: false, title: "Listo", text: "Accion completada." });
+  const [toast, setToast] = useState<ToastState>({ open: false, title: "Listo", text: "Accion completada.", tone: "info" });
   const { setTheme, theme } = useThemePreference();
   const activeSectionId = useScrollSpy(navigationIds);
   const activeItem = designSystemNavigationItems.find((item) => item.id === activeSectionId) ?? designSystemNavigationItems[0];
@@ -50,12 +55,12 @@ export function DesignSystemPageClient() {
     [],
   );
 
-  const showToast = (title: string, text: string) => {
+  const showToast = (title: string, text: string, tone: ToastState["tone"] = "info") => {
     if (timeoutRef.current) {
       window.clearTimeout(timeoutRef.current);
     }
 
-    setToast({ open: true, title, text });
+    setToast({ open: true, title, text, tone });
     timeoutRef.current = window.setTimeout(() => setToast((current) => ({ ...current, open: false })), 3200);
   };
 
@@ -67,7 +72,9 @@ export function DesignSystemPageClient() {
 
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     window.history.replaceState(null, "", `#${id}`);
+    target.setAttribute("tabindex", "-1");
     target.scrollIntoView({ behavior, block: "start" });
+    target.focus({ preventScroll: true });
     setMobileNavOpen(false);
   }, []);
 
@@ -147,7 +154,7 @@ export function DesignSystemPageClient() {
       <div className={styles.layout}>
         {mobileNavOpen ? <button aria-label="Cerrar navegacion" className={styles.mobileBackdrop} onClick={() => setMobileNavOpen(false)} type="button" /> : null}
 
-        <aside aria-label="Design system navigation" className={styles.sidebar} data-open={mobileNavOpen} ref={drawerRef}>
+        <aside aria-label="Design system navigation" className={styles.sidebar} data-open={mobileNavOpen} id="design-system-nav" ref={drawerRef}>
           <div className={styles.sidebarHeader}>
             <BrandBlock subtitle="Public Design System" />
           </div>
@@ -157,6 +164,7 @@ export function DesignSystemPageClient() {
                 <div className={styles.navLabel}>{group.replaceAll("_", " ")}</div>
                 {items.map((item) => (
                   <a
+                    aria-current={item.id === activeSectionId ? "location" : undefined}
                     className={styles.navLink}
                     data-active={item.id === activeSectionId}
                     data-priority={item.priority}
@@ -182,7 +190,7 @@ export function DesignSystemPageClient() {
 
         <div className={styles.main}>
           <header className={styles.topbar}>
-            <IconButton aria-label="Abrir menu" className={styles.menuButton} onClick={() => setMobileNavOpen((current) => !current)}>
+            <IconButton aria-controls="design-system-nav" aria-expanded={mobileNavOpen} aria-label="Abrir menu" className={styles.menuButton} onClick={() => setMobileNavOpen((current) => !current)}>
               <InflightIcon name="menu" size={19} />
             </IconButton>
 
@@ -203,14 +211,18 @@ export function DesignSystemPageClient() {
             <div className={styles.contentInner}>
               <OverviewSection onNavigate={navigateToSection} />
               <FoundationsSection onThemeChange={setTheme} theme={theme} />
+              <InteractionSection />
               <ShellSection onSearchChange={setSearchQuery} onSearchSubmit={handleSearchSubmit} onThemeChange={setTheme} searchQuery={searchQuery} theme={theme} />
+              <FormsSection />
               <ModalsSection onShowToast={showToast} />
               <EmptyStatesSection />
+              <ListsSection />
               <DataDisplaySection />
               <AssessmentSection />
               <TechnicalSection onShowToast={showToast} />
               <EventsAiSection />
               <KanbanSettingsSection onThemeChange={setTheme} theme={theme} />
+              <DragAndDropSection />
               <ScrumBoardSection onShowToast={showToast} />
               <FeedbackSection onShowToast={showToast} />
             </div>
@@ -218,7 +230,7 @@ export function DesignSystemPageClient() {
         </div>
       </div>
 
-      <Toast icon={<span className={styles.pulse} />} open={toast.open} text={toast.text} title={toast.title} />
+      <Toast icon={<span className={styles.pulse} />} open={toast.open} text={toast.text} title={toast.title} tone={toast.tone} />
     </main>
   );
 }
@@ -228,15 +240,20 @@ function pickIcon(id: string) {
     case "overview":
     case "metrics":
       return "grid" as const;
+    case "motion-language":
+      return "flight" as const;
     case "foundations":
     case "brand":
     case "settings":
       return "settings" as const;
+    case "interaction-states":
+    case "feedback-states":
+    case "reduced-motion":
+      return "event" as const;
     case "buttons":
     case "technical-simulator":
       return "test" as const;
     case "badges":
-    case "feedback":
       return "event" as const;
     case "cards":
     case "tables-progress":
@@ -244,6 +261,14 @@ function pickIcon(id: string) {
     case "navigation":
     case "app-shell":
       return "road" as const;
+    case "form-primitives":
+    case "inputs":
+    case "textareas":
+    case "selects":
+      return "test" as const;
+    case "lists":
+    case "operational-rows":
+      return "data" as const;
     case "modals":
       return "copy" as const;
     case "empty-states":
@@ -257,8 +282,6 @@ function pickIcon(id: string) {
       return "flight" as const;
     case "data-model":
       return "data" as const;
-    case "forms":
-      return "test" as const;
     case "code-preview":
       return "copy" as const;
     case "events":
@@ -266,6 +289,7 @@ function pickIcon(id: string) {
     case "ai-cards":
       return "ai" as const;
     case "kanban":
+    case "drag-and-drop":
     case "scrum-board":
       return "users" as const;
     case "responsive-behavior":

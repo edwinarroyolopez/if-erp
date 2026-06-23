@@ -6,7 +6,7 @@ import { ConfirmModal, FormModal, Modal, ModalBody, ModalCloseButton, ModalConte
 import styles from "../DesignSystemPage.module.css";
 
 type ModalsSectionProps = {
-  onShowToast: (title: string, text: string) => void;
+  onShowToast: (title: string, text: string, tone?: "info" | "success" | "warning" | "danger") => void;
 };
 
 export function ModalsSection({ onShowToast }: ModalsSectionProps) {

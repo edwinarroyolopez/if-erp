@@ -7,21 +7,43 @@
   place-items: center;
   background: var(--ds-surface);
   color: var(--ds-text);
-  transition: background 0.16s ease, border-color 0.16s ease;
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
 .iconButton:hover {
-  background: var(--ds-surface-2);
+  background: var(--ds-surface-hover);
   border-color: var(--ds-border-strong);
+  transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
 }
 
 .iconButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.iconButton:active {
+  transform: scale(var(--ds-motion-scale-press));
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: var(--ds-motion-opacity-muted);
+  background: var(--ds-surface-disabled);
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .iconButton {
     transition: none;
+  }
+
+  .iconButton:hover,
+  .iconButton:active {
+    transform: none;
   }
 }

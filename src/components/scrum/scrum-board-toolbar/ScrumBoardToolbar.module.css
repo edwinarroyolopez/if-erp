@@ -9,6 +9,10 @@
   border-radius: 18px;
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow-soft);
+  transition:
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
 .copy {
@@ -23,4 +27,10 @@
 .copy span {
   color: var(--ds-muted);
   font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbar {
+    transition: none;
+  }
 }

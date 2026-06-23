@@ -1,0 +1,18 @@
+.skeleton {
+  width: 100%;
+  min-height: 16px;
+  border-radius: var(--ds-radius-sm);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ds-surface-2) 92%, var(--ds-surface)) 0%, color-mix(in srgb, var(--ds-surface-3) 88%, var(--ds-surface)) 100%);
+}
+
+.skeleton[data-radius="sm"] {
+  border-radius: 8px;
+}
+
+.skeleton[data-radius="md"] {
+  border-radius: var(--ds-radius-sm);
+}
+
+.skeleton[data-radius="pill"] {
+  border-radius: 999px;
+}

@@ -1,0 +1,52 @@
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ds-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.required {
+  color: var(--ds-subtle);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.description,
+.error {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.description {
+  color: var(--ds-muted);
+}
+
+.description[data-tone="success"] {
+  color: var(--ds-success);
+}
+
+.error {
+  color: var(--ds-danger);
+}
+
+.field[data-invalid="true"] .label {
+  color: color-mix(in srgb, var(--ds-danger) 78%, var(--ds-text));
+}
+
+.field[data-loading="true"] .label,
+.field[data-readonly="true"] .label,
+.field[data-disabled="true"] .label {
+  color: var(--ds-muted);
+}

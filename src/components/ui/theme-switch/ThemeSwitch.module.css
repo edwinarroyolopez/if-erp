@@ -5,6 +5,9 @@
   border: 1px solid var(--ds-border);
   border-radius: 12px;
   background: var(--ds-surface);
+  transition:
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
 .themeButton {
@@ -16,15 +19,39 @@
   border-radius: 9px;
   background: transparent;
   color: var(--ds-muted);
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
 .themeButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.themeButton:hover {
+  background: var(--ds-surface-hover);
+}
+
+.themeButton:active {
+  transform: scale(var(--ds-motion-scale-press));
 }
 
 .themeButton[data-active="true"] {
   color: var(--ds-primary);
   background: var(--ds-surface-3);
   box-shadow: var(--ds-shadow-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .themeSwitch,
+  .themeButton {
+    transition: none;
+  }
+
+  .themeButton:active {
+    transform: none;
+  }
 }

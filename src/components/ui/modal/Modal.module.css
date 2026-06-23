@@ -10,7 +10,7 @@
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(5, 10, 12, 0.68);
+  background: var(--ds-overlay);
   backdrop-filter: blur(8px);
 }
 
@@ -26,7 +26,7 @@
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
   overflow: hidden;
-  animation: modal-enter 0.18s ease;
+  animation: modal-enter var(--ds-motion-duration-base) var(--ds-motion-ease-enter);
 }
 
 .content[data-size="sm"] {
@@ -47,7 +47,7 @@
 
 .content:focus-visible {
   outline: none;
-  box-shadow: var(--ds-shadow), 0 0 0 3px rgba(var(--ds-brand-rgb), 0.18);
+  box-shadow: var(--ds-shadow), var(--ds-focus-ring);
 }
 
 .header,
@@ -101,22 +101,32 @@
   border-radius: 11px;
   background: var(--ds-surface-2);
   color: var(--ds-text);
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
 .closeButton:hover {
-  background: var(--ds-surface-3);
+  background: var(--ds-surface-hover);
   border-color: var(--ds-border-strong);
+  transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
 }
 
 .closeButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.closeButton:active {
+  transform: scale(var(--ds-motion-scale-press));
 }
 
 @keyframes modal-enter {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(var(--ds-motion-distance-sm)) scale(var(--ds-motion-scale-press));
   }
 
   to {
@@ -145,5 +155,14 @@
 @media (prefers-reduced-motion: reduce) {
   .content {
     animation: none;
+  }
+
+  .closeButton {
+    transition: none;
+  }
+
+  .closeButton:hover,
+  .closeButton:active {
+    transform: none;
   }
 }

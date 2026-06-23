@@ -11,16 +11,26 @@
   color: var(--ds-text);
   font: inherit;
   font-weight: 700;
-  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
 .button:hover {
-  transform: translateY(-1px);
+  transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
 }
 
 .button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.button:active {
+  transform: scale(var(--ds-motion-scale-press));
 }
 
 .button[data-variant="primary"] {
@@ -38,7 +48,7 @@
 }
 
 .button[data-variant="secondary"]:hover {
-  background: var(--ds-surface-2);
+  background: var(--ds-surface-hover);
   border-color: var(--ds-border-strong);
 }
 
@@ -49,7 +59,7 @@
 }
 
 .button[data-variant="ghost"]:hover {
-  background: var(--ds-surface-2);
+  background: var(--ds-surface-hover);
   border-color: var(--ds-border-strong);
 }
 
@@ -68,6 +78,23 @@
   padding: 0 11px;
   border-radius: 9px;
   font-size: 12px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: var(--ds-motion-opacity-muted);
+  transform: none;
+  box-shadow: none;
+}
+
+.button[data-variant="primary"]:disabled {
+  background: color-mix(in srgb, var(--ds-primary) 74%, var(--ds-surface));
+}
+
+.button[data-variant="secondary"]:disabled,
+.button[data-variant="ghost"]:disabled {
+  background: var(--ds-surface-disabled);
+  border-color: var(--ds-border);
 }
 
 .button[data-shell="hero"][data-variant="secondary"] {
@@ -90,6 +117,10 @@
   }
 
   .button:hover {
+    transform: none;
+  }
+
+  .button:active {
     transform: none;
   }
 }

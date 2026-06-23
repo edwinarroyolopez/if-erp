@@ -8,6 +8,7 @@ export type ScrumCardRecord = {
   title: string;
   description?: string;
   status: ScrumStatus;
+  order: number;
   priority: ScrumPriority;
   owner?: string;
   estimate?: number;
@@ -24,14 +25,22 @@ export type ScrumProject = {
 export type ScrumStatusOption = {
   value: ScrumStatus;
   label: string;
+  description: string;
+};
+
+export type ScrumBoardColumn = {
+  status: ScrumStatus;
+  title: string;
+  description: string;
+  cards: ScrumCardRecord[];
 };
 
 export const SCRUM_STATUS_OPTIONS: ScrumStatusOption[] = [
-  { value: "backlog", label: "Backlog" },
-  { value: "todo", label: "Todo" },
-  { value: "inProgress", label: "In Progress" },
-  { value: "review", label: "Review" },
-  { value: "done", label: "Done" },
+  { value: "backlog", label: "Backlog", description: "Ideas priorizadas listas para entrar al flujo." },
+  { value: "todo", label: "Todo", description: "Trabajo comprometido y listo para iniciar." },
+  { value: "inProgress", label: "In Progress", description: "Ejecucion activa con owner y foco actual." },
+  { value: "review", label: "Review", description: "Validacion funcional, tecnica o de cliente." },
+  { value: "done", label: "Done", description: "Trabajo cerrado con continuidad visible." },
 ];
 
 export const SCRUM_PRIORITY_LABELS: Record<ScrumPriority, string> = {

@@ -1,7 +1,39 @@
 .card {
-  padding: 14px;
+  padding: 16px;
   display: grid;
   gap: 14px;
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-drag),
+    opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.card:hover {
+  border-color: var(--ds-border-strong);
+  background: var(--ds-surface-hover);
+  box-shadow: var(--ds-shadow-raised);
+  transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
+}
+
+.card[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--ds-primary) 40%, var(--ds-border));
+  background: var(--ds-surface-selected);
+}
+
+.card[data-dragging="true"] {
+  box-shadow: var(--ds-shadow-drag);
+  opacity: 0.98;
+  transform: scale(var(--ds-motion-scale-drag));
+}
+
+.card[data-overlay="true"] {
+  box-shadow: var(--ds-shadow-drag);
+}
+
+.card[data-disabled="true"] {
+  opacity: var(--ds-motion-opacity-muted);
 }
 
 .header,
@@ -10,6 +42,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.headerMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -38,4 +77,77 @@
   color: var(--ds-muted);
   font-size: 12px;
   font-weight: 700;
+}
+
+.footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.dragHandle {
+  min-height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
+  cursor: grab;
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.dragHandle:hover {
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border-strong);
+}
+
+.dragHandle:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+  transform: scale(var(--ds-motion-scale-press));
+}
+
+.dragGrip {
+  width: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.dragGrip i {
+  width: 4px;
+  height: 4px;
+  display: block;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.dragLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .dragHandle {
+    transition: none;
+  }
+
+  .card:hover,
+  .card[data-dragging="true"],
+  .dragHandle:active {
+    transform: none;
+  }
 }

@@ -16,21 +16,32 @@
   color: var(--ds-text);
   text-align: left;
   box-shadow: var(--ds-shadow-soft);
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
 .projectButton:hover {
   border-color: var(--ds-border-strong);
-  background: var(--ds-surface-2);
+  background: var(--ds-surface-hover);
+  transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
 }
 
 .projectButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.projectButton:active {
+  transform: scale(var(--ds-motion-scale-press));
 }
 
 .active {
-  border-color: rgba(var(--ds-brand-rgb), 0.4);
-  background: color-mix(in srgb, var(--ds-info-bg) 82%, var(--ds-surface));
+  border-color: color-mix(in srgb, var(--ds-primary) 40%, var(--ds-border));
+  background: var(--ds-surface-selected);
+  box-shadow: var(--ds-shadow-raised);
 }
 
 .name {
@@ -41,4 +52,15 @@
 .meta {
   color: var(--ds-muted);
   font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectButton {
+    transition: none;
+  }
+
+  .projectButton:hover,
+  .projectButton:active {
+    transform: none;
+  }
 }

@@ -8,12 +8,11 @@ import { ProgressBar } from "@/components/ui/progress";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { InflightIcon } from "@/lib/design-system/icons";
 import { codeTabs, designSystemCodeSamples } from "@/modules/design-system/data/designSystemCodeSamples";
-import { missionOptions } from "@/modules/design-system/data/designSystemContent";
 import { useMissionCompletedSimulator } from "@/modules/design-system/hooks/useMissionCompletedSimulator";
 import styles from "../DesignSystemPage.module.css";
 
 type TechnicalSectionProps = {
-  onShowToast: (title: string, text: string) => void;
+  onShowToast: (title: string, text: string, tone?: "info" | "success" | "warning" | "danger") => void;
 };
 
 const stepLabels = [
@@ -31,39 +30,11 @@ export function TechnicalSection({ onShowToast }: TechnicalSectionProps) {
 
   return (
     <>
-      <section className={styles.section} id="forms">
-        <div className={styles.sectionHeader}>
-          <div>
-            <div className={styles.eyebrow}>Forms</div>
-            <h2 className={styles.sectionTitle}>Form controls, checkbox row y request preview</h2>
-            <p className={styles.sectionDescription}>Los controles del request builder funcionan como primitives de documentacion: select, input, textarea, checkbox row y preview monoespaciado.</p>
-          </div>
-        </div>
-        <div className={styles.foundationGrid}>
-          <Card>
-            <CardHeader description="Controls" title="Request builder fields" />
-            <CardBody className={styles.formGrid}>
-              <label className={styles.field}><span>Mision</span><select className={styles.control} value={simulator.missionId} onChange={(event) => simulator.setMissionId(event.target.value as (typeof missionOptions)[number]["value"])}>{missionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-              <label className={styles.field}><span>Idempotency-Key</span><input className={styles.control} onChange={(event) => simulator.setIdempotencyKey(event.target.value)} value={simulator.idempotencyKey} /></label>
-              <label className={styles.field}><span>Completada por</span><input className={styles.control} onChange={(event) => simulator.setCompletedBy(event.target.value)} value={simulator.completedBy} /></label>
-              <label className={styles.field}><span>Notas operativas</span><textarea className={styles.control} defaultValue="Outbox + auditoria + consumidor asincrono." rows={3} /></label>
-              <label className={styles.checkboxRow}><input checked={simulator.sampleApproved} onChange={(event) => simulator.setSampleApproved(event.target.checked)} type="checkbox" /> Existe sample aprobado para el proyecto</label>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardHeader description="Preview sincronizado" title="Request preview" />
-            <CardBody>
-              <pre className={styles.requestPreview}>{simulator.requestPreview}</pre>
-            </CardBody>
-          </Card>
-        </div>
-      </section>
-
       <section className={styles.section} id="technical-simulator">
         <div className={styles.sectionHeader}>
           <div>
             <div className={styles.eyebrow}>Technical simulator</div>
-            <h2 className={styles.sectionTitle}>Request builder, simulation stepper y terminal</h2>
+            <h2 className={styles.sectionTitle}>Request preview, simulation stepper y terminal</h2>
           </div>
           <div className={styles.componentRow}>
             <Button onClick={simulator.reset} variant="secondary">Reiniciar</Button>
@@ -73,7 +44,7 @@ export function TechnicalSection({ onShowToast }: TechnicalSectionProps) {
         <div className={styles.technicalLayout}>
           <div className={styles.technicalColumn}>
             <Card>
-              <CardHeader action={<Badge tone="info">API v1</Badge>} description="Prueba rutas exitosas, invalidas y duplicadas" title="Request builder" />
+              <CardHeader action={<Badge tone="info">API v1</Badge>} description="Prueba rutas exitosas, invalidas y duplicadas" title="Request preview" />
               <CardBody>
                 <pre className={styles.requestPreview}>{simulator.requestPreview}</pre>
               </CardBody>
@@ -125,7 +96,7 @@ export function TechnicalSection({ onShowToast }: TechnicalSectionProps) {
           </div>
           <Button iconStart={<InflightIcon name="copy" size={13} />} onClick={async () => {
             await navigator.clipboard.writeText(activeSample.plain);
-            onShowToast("Codigo copiado", "El fragmento activo esta en el portapapeles.");
+            onShowToast("Codigo copiado", "El fragmento activo esta en el portapapeles.", "success");
           }} size="sm" variant="secondary">Copiar</Button>
         </div>
         <Card>

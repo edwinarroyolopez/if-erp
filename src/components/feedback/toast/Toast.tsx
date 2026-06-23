@@ -13,7 +13,7 @@ export type ToastProps = {
 
 export function Toast({ className, icon, open, text, title, tone = "info" }: ToastProps) {
   return (
-    <div aria-live="polite" className={cn(styles.toast, className)} data-open={open} data-tone={tone} role="status">
+    <div aria-atomic="true" aria-live="polite" className={cn(styles.toast, className)} data-open={open} data-tone={tone} role="status">
       {icon}
       <div>
         <strong className={styles.toastTitle}>{title}</strong>

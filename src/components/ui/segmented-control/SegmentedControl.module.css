@@ -24,11 +24,24 @@
   color: var(--ds-muted);
   font-size: 12px;
   font-weight: 700;
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.segmentButton:hover {
+  background: var(--ds-surface-hover);
 }
 
 .segmentButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.segmentButton:active {
+  transform: scale(var(--ds-motion-scale-press));
 }
 
 .segmented[data-appearance="dark"] .segmentButton {
@@ -41,10 +54,20 @@
 
 .segmentButton[data-active="true"] {
   color: var(--ds-primary);
-  background: var(--ds-info-bg);
+  background: var(--ds-surface-selected);
 }
 
 .segmented[data-appearance="dark"] .segmentButton[data-active="true"] {
   color: var(--ds-log-info);
   background: var(--ds-code-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmentButton {
+    transition: none;
+  }
+
+  .segmentButton:active {
+    transform: none;
+  }
 }

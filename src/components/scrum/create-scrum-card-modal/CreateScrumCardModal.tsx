@@ -2,6 +2,11 @@
 
 import type { FormEvent } from "react";
 import { useRef, useState } from "react";
+import { FormField } from "@/components/forms/form-field";
+import { InputGroup, InputSuffix } from "@/components/forms/input-group";
+import { SelectField } from "@/components/forms/select-field";
+import { TextInput } from "@/components/forms/text-input";
+import { TextareaField } from "@/components/forms/textarea-field";
 import type { ScrumPriority, ScrumProject, ScrumStatus } from "@/components/scrum/types";
 import { SCRUM_STATUS_OPTIONS } from "@/components/scrum/types";
 import { Button } from "@/components/ui/button";
@@ -121,65 +126,45 @@ export function CreateScrumCardModal({ onCreate, onOpenChange, onValidationError
       title="Nueva Scrum card"
     >
       <form className={styles.form} id="create-scrum-card-form" onSubmit={handleSubmit}>
-        <label className={styles.field}>
-          <span>Titulo</span>
-          <input
-            className={styles.control}
-            onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-            ref={titleRef}
-            value={form.title}
-          />
-          {errors.title ? <small className={styles.error}>{errors.title}</small> : null}
-        </label>
+        <FormField description="Nombre corto para escanear backlog y drop feedback." error={errors.title} label="Titulo" required>
+          <TextInput onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Ej. Confirmar handoff con operaciones" ref={titleRef} value={form.title} />
+        </FormField>
 
-        <label className={styles.field}>
-          <span>Descripcion</span>
-          <textarea
-            className={styles.control}
-            onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
-            rows={4}
-            value={form.description}
-          />
-        </label>
+        <FormField description="Contexto breve para entender la tarea sin abrir otra surface." label="Descripcion">
+          <TextareaField onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Notas, alcance, dependencia o criterio de salida." rows={4} value={form.description} />
+        </FormField>
 
         <div className={styles.row}>
-          <label className={styles.field}>
-            <span>Estado</span>
-            <select className={styles.control} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as ScrumStatus }))} value={form.status}>
+          <FormField label="Estado">
+            <SelectField onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as ScrumStatus }))} value={form.status}>
               {SCRUM_STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
-          </label>
+            </SelectField>
+          </FormField>
 
-          <label className={styles.field}>
-            <span>Prioridad</span>
-            <select className={styles.control} onChange={(event) => setForm((current) => ({ ...current, priority: event.target.value as ScrumPriority }))} value={form.priority}>
+          <FormField label="Prioridad">
+            <SelectField onChange={(event) => setForm((current) => ({ ...current, priority: event.target.value as ScrumPriority }))} value={form.priority}>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
-            </select>
-          </label>
+            </SelectField>
+          </FormField>
         </div>
 
         <div className={styles.row}>
-          <label className={styles.field}>
-            <span>Owner</span>
-            <input className={styles.control} onChange={(event) => setForm((current) => ({ ...current, owner: event.target.value }))} value={form.owner} />
-          </label>
+          <FormField description="Puede quedar vacio si la asignacion aun no existe." label="Owner">
+            <TextInput onChange={(event) => setForm((current) => ({ ...current, owner: event.target.value }))} placeholder="Equipo o responsable" value={form.owner} />
+          </FormField>
 
-          <label className={styles.field}>
-            <span>Estimate</span>
-            <input
-              className={styles.control}
-              inputMode="numeric"
-              onChange={(event) => setForm((current) => ({ ...current, estimate: event.target.value }))}
-              value={form.estimate}
-            />
-            {errors.estimate ? <small className={styles.error}>{errors.estimate}</small> : null}
-          </label>
+          <FormField error={errors.estimate} label="Estimate">
+            <InputGroup>
+              <TextInput inputMode="numeric" onChange={(event) => setForm((current) => ({ ...current, estimate: event.target.value }))} placeholder="3" value={form.estimate} />
+              <InputSuffix>pts</InputSuffix>
+            </InputGroup>
+          </FormField>
         </div>
       </form>
     </FormModal>

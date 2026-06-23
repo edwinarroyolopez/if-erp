@@ -1,0 +1,80 @@
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  font: inherit;
+  transition:
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.input:hover {
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border-strong);
+}
+
+.input::placeholder {
+  color: var(--ds-subtle);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--ds-primary);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.input[data-state="invalid"] {
+  border-color: color-mix(in srgb, var(--ds-danger) 38%, var(--ds-border));
+  background: color-mix(in srgb, var(--ds-danger-bg) 24%, var(--ds-surface));
+}
+
+.input[data-state="success"] {
+  border-color: color-mix(in srgb, var(--ds-success) 42%, var(--ds-border));
+}
+
+.input[data-readonly="true"] {
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
+}
+
+.input[data-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--ds-surface-disabled);
+  color: var(--ds-subtle);
+}
+
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus-visible {
+  -webkit-text-fill-color: var(--ds-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--ds-surface) inset;
+  border-color: var(--ds-border-strong);
+}
+
+:global([data-input-group="true"]) .input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:global([data-input-group="true"]) .input:hover,
+:global([data-input-group="true"]) .input:focus-visible {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input {
+    transition: none;
+  }
+}

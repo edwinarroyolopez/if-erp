@@ -1,0 +1,95 @@
+.button {
+  height: 40px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ds-text);
+  font: inherit;
+  font-weight: 700;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+}
+
+.button[data-variant="primary"] {
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+}
+
+.button[data-variant="primary"]:hover {
+  background: var(--ds-primary-hover);
+}
+
+.button[data-variant="secondary"] {
+  background: var(--ds-surface);
+  border-color: var(--ds-border);
+}
+
+.button[data-variant="secondary"]:hover {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border-strong);
+}
+
+.button[data-variant="ghost"] {
+  background: transparent;
+  border-color: var(--ds-border);
+  color: var(--ds-muted);
+}
+
+.button[data-variant="ghost"]:hover {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border-strong);
+}
+
+.button[data-variant="danger"] {
+  background: var(--ds-danger-bg);
+  color: var(--ds-danger);
+  border-color: color-mix(in srgb, var(--ds-danger) 28%, transparent);
+}
+
+.button[data-variant="danger"]:hover {
+  background: color-mix(in srgb, var(--ds-danger-bg) 86%, var(--ds-surface));
+}
+
+.button[data-size="sm"] {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.button[data-shell="hero"][data-variant="secondary"] {
+  color: var(--ds-hero-text);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.button[data-shell="hero"][data-variant="secondary"]:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:hover {
+    transform: none;
+  }
+}

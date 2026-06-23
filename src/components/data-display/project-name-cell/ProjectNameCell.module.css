@@ -1,0 +1,30 @@
+.projectNameCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.projectThumb {
+  width: 37px;
+  height: 37px;
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #1a3138, var(--ds-brand));
+}
+
+.projectThumb::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  bottom: 0;
+  width: 21px;
+  height: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size: 6px 6px;
+}

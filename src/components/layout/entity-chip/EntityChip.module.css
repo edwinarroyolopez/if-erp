@@ -1,0 +1,18 @@
+.entityChip {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--ds-sidebar-2);
+}
+
+.entityChip strong {
+  display: block;
+  font-size: 12px;
+}
+
+.entityChip span {
+  display: block;
+  margin-top: 2px;
+  color: #879aa2;
+  font-size: 11px;
+}

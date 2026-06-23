@@ -1,0 +1,21 @@
+.initialsStack {
+  display: flex;
+}
+
+.initialBubble {
+  width: 24px;
+  height: 24px;
+  margin-left: -5px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ds-surface);
+  border-radius: 50%;
+  background: var(--ds-surface-3);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.initialBubble:first-child {
+  margin-left: 0;
+}

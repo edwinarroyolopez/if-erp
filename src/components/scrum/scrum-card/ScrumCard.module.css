@@ -1,0 +1,41 @@
+.card {
+  padding: 14px;
+  display: grid;
+  gap: 14px;
+}
+
+.header,
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.copy {
+  display: grid;
+  gap: 8px;
+}
+
+.copy strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.copy p {
+  margin: 0;
+  color: var(--ds-muted);
+  font-size: 13px;
+}
+
+.meta {
+  color: var(--ds-muted);
+  font-size: 11px;
+}
+
+.estimate {
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}

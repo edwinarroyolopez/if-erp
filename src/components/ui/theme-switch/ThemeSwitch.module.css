@@ -1,0 +1,30 @@
+.themeSwitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+}
+
+.themeButton {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ds-muted);
+}
+
+.themeButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+}
+
+.themeButton[data-active="true"] {
+  color: var(--ds-primary);
+  background: var(--ds-surface-3);
+  box-shadow: var(--ds-shadow-soft);
+}

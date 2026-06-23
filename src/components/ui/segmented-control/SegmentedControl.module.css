@@ -1,0 +1,50 @@
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+}
+
+.segmented[data-appearance="dark"] {
+  background: var(--ds-code-bg-2);
+  border-color: transparent;
+  padding: 8px 10px 0;
+  border-radius: 0;
+}
+
+.segmentButton {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.segmentButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+}
+
+.segmented[data-appearance="dark"] .segmentButton {
+  height: 34px;
+  border-radius: 8px 8px 0 0;
+  color: var(--ds-code-muted);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.segmentButton[data-active="true"] {
+  color: var(--ds-primary);
+  background: var(--ds-info-bg);
+}
+
+.segmented[data-appearance="dark"] .segmentButton[data-active="true"] {
+  color: var(--ds-log-info);
+  background: var(--ds-code-bg);
+}

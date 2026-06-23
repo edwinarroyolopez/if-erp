@@ -1,0 +1,44 @@
+.selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.projectButton {
+  min-height: 72px;
+  padding: 14px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  border: 1px solid var(--ds-border);
+  border-radius: 16px;
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  text-align: left;
+  box-shadow: var(--ds-shadow-soft);
+}
+
+.projectButton:hover {
+  border-color: var(--ds-border-strong);
+  background: var(--ds-surface-2);
+}
+
+.projectButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+}
+
+.active {
+  border-color: rgba(var(--ds-brand-rgb), 0.4);
+  background: color-mix(in srgb, var(--ds-info-bg) 82%, var(--ds-surface));
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.meta {
+  color: var(--ds-muted);
+  font-size: 12px;
+}

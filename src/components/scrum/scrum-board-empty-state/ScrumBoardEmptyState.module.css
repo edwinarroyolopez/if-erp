@@ -1,0 +1,5 @@
+.card {
+  min-height: 280px;
+  display: grid;
+  align-items: center;
+}

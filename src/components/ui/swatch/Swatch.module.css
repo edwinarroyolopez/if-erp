@@ -1,0 +1,7 @@
+.swatch {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ds-surface);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--ds-border);
+}

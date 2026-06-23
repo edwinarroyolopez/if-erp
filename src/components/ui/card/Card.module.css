@@ -1,0 +1,32 @@
+.card {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-soft);
+  overflow: hidden;
+}
+
+.cardHeader {
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.cardDescription {
+  margin: 2px 0 0;
+  color: var(--ds-muted);
+  font-size: 12px;
+}
+
+.cardBody {
+  padding: 18px;
+}

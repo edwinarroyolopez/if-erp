@@ -1,0 +1,27 @@
+.iconButton {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ds-border);
+  border-radius: 11px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.iconButton:hover {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border-strong);
+}
+
+.iconButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--ds-brand-rgb), 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconButton {
+    transition: none;
+  }
+}

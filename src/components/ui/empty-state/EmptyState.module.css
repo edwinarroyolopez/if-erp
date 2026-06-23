@@ -1,0 +1,86 @@
+.card {
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-soft);
+}
+
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  color: var(--ds-muted);
+}
+
+.state[data-compact="false"] {
+  justify-items: center;
+  text-align: center;
+}
+
+.iconOrb {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ds-info-bg) 78%, var(--ds-surface));
+  color: var(--ds-primary);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-surface) 72%, transparent);
+}
+
+.state[data-variant="error"] .iconOrb {
+  background: color-mix(in srgb, var(--ds-danger-bg) 80%, var(--ds-surface));
+  color: var(--ds-danger);
+}
+
+.state[data-variant="permissions"] .iconOrb,
+.state[data-variant="readonly"] .iconOrb {
+  background: color-mix(in srgb, var(--ds-surface-3) 85%, var(--ds-surface));
+  color: var(--ds-text);
+}
+
+.copy {
+  display: grid;
+  gap: 8px;
+}
+
+.copy strong {
+  color: var(--ds-text);
+  font-size: 1rem;
+}
+
+.copy p {
+  margin: 0;
+}
+
+.actions {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+
+.state[data-compact="false"] .actions {
+  justify-items: center;
+}
+
+.state[data-compact="false"] .actions > * {
+  width: 100%;
+}
+
+.state[data-compact="true"] .iconOrb {
+  width: 48px;
+  height: 48px;
+}
+
+@media (min-width: 721px) {
+  .state[data-compact="true"] .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .state[data-compact="true"] .actions > * {
+    width: auto;
+  }
+}

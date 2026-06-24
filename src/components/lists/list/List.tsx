@@ -18,6 +18,7 @@ type ListRowProps = {
   role?: string;
   tabIndex?: number;
   "aria-label"?: string;
+  "aria-selected"?: boolean;
 };
 
 export function List({ children, className, density = "regular", ...props }: ListProps) {
@@ -44,8 +45,10 @@ export function ListHeader({ children, className, ...props }: HTMLAttributes<HTM
   );
 }
 
-export function ListRow({ children, className, disabled = false, loading = false, onClick, selected = false, tone = "default", ...props }: ListRowProps) {
-  if (onClick) {
+export function ListRow({ children, className, disabled = false, loading = false, onClick, selected = false, tone = "default", "aria-selected": ariaSelected, ...props }: ListRowProps) {
+  const resolvedAriaSelected = ariaSelected ?? (props.role ? selected : undefined);
+
+  if (onClick && !props.role) {
     return (
       <button
         aria-disabled={disabled || undefined}
@@ -69,7 +72,22 @@ export function ListRow({ children, className, disabled = false, loading = false
   }
 
   return (
-    <div className={cn(styles.row, className)} data-disabled={disabled} data-loading={loading} data-selected={selected} data-tone={tone} {...props}>
+    <div
+      aria-disabled={onClick ? disabled || undefined : undefined}
+      aria-selected={resolvedAriaSelected}
+      className={cn(styles.row, onClick && styles.rowButton, className)}
+      data-disabled={disabled}
+      data-interactive={onClick ? "true" : undefined}
+      data-loading={loading}
+      data-selected={selected}
+      data-tone={tone}
+      onClick={() => {
+        if (onClick && !disabled) {
+          onClick();
+        }
+      }}
+      {...props}
+    >
       {children}
     </div>
   );

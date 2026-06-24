@@ -1,5 +1,8 @@
 import type { MouseEvent } from "react";
 import { useState } from "react";
+import { FormField } from "@/components/forms/form-field";
+import { TextInput } from "@/components/forms/text-input";
+import { TextareaField } from "@/components/forms/textarea-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ConfirmModal, FormModal, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay } from "@/components/ui/modal";
@@ -93,6 +96,7 @@ export function ModalsSection({ onShowToast }: ModalsSectionProps) {
       />
 
       <FormModal
+        closeOnOverlayClick={false}
         description="La primitive tambien soporta formularios cortos y footers controlados por el consumidor."
         footer={
           <>
@@ -106,22 +110,20 @@ export function ModalsSection({ onShowToast }: ModalsSectionProps) {
         title="Form modal"
       >
         <div className={styles.formGrid}>
-          <label className={styles.field}>
-            Nombre del tablero
-            <input className={styles.control} defaultValue="Scrum operativo" />
-          </label>
-          <label className={styles.field}>
-            Responsable
-            <input className={styles.control} defaultValue="Edwin Arroyo" />
-          </label>
-          <label className={styles.field}>
-            Descripcion
-            <textarea className={styles.control} defaultValue="Ajustar el board demo para separar proyectos, estados y feedback visible." rows={4} />
-          </label>
+          <FormField description="Nombre visible para stakeholders y handoff operacional." label="Nombre del tablero">
+            <TextInput defaultValue="Scrum operativo" />
+          </FormField>
+          <FormField description="Owner o responsable actual del tablero." label="Responsable">
+            <TextInput defaultValue="Edwin Arroyo" />
+          </FormField>
+          <FormField description="Explica el alcance del ajuste antes de guardar cambios." label="Descripcion">
+            <TextareaField defaultValue="Ajustar el board demo para separar proyectos, estados y feedback visible." rows={4} />
+          </FormField>
         </div>
       </FormModal>
 
       <FormModal
+        closeOnOverlayClick={false}
         description="Contenido largo con scroll interno controlado y layout ancho para documentacion tecnica o tareas complejas."
         footer={
           <Button onClick={() => setActiveModal(null)} variant="primary">Cerrar ejemplo</Button>

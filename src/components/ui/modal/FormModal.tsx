@@ -12,6 +12,7 @@ type FormModalProps = {
   scrollable?: boolean;
   initialFocusRef?: RefObject<HTMLElement | null>;
   restoreFocusElement?: HTMLElement | null;
+  closeOnOverlayClick?: boolean;
 };
 
 export function FormModal({
@@ -19,6 +20,7 @@ export function FormModal({
   description,
   footer,
   initialFocusRef,
+  closeOnOverlayClick = false,
   onOpenChange,
   open,
   restoreFocusElement,
@@ -27,7 +29,7 @@ export function FormModal({
   title,
 }: FormModalProps) {
   return (
-    <Modal initialFocusRef={initialFocusRef} onOpenChange={onOpenChange} open={open} restoreFocusElement={restoreFocusElement}>
+    <Modal closeOnOverlayClick={closeOnOverlayClick} initialFocusRef={initialFocusRef} onOpenChange={onOpenChange} open={open} restoreFocusElement={restoreFocusElement}>
       <ModalOverlay />
       <ModalContent scrollable={scrollable} size={size}>
         <ModalHeader action={<ModalCloseButton />} description={description} title={title} />

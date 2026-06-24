@@ -14,5 +14,6 @@ describe("ListsSection", () => {
     await user.keyboard("[ArrowDown]");
 
     expect(screen.getByRole("option", { name: "Olara Delivery" })).toHaveAttribute("data-selected", "true");
+    expect(screen.getByRole("option", { name: "Olara Delivery" })).toHaveAttribute("aria-selected", "true");
   });
 });

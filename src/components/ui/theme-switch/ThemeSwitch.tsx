@@ -9,10 +9,26 @@ type ThemeSwitchProps = {
 export function ThemeSwitch({ onChange, theme }: ThemeSwitchProps) {
   return (
     <div aria-label="Cambiar tema" className={styles.themeSwitch} role="group">
-      <button aria-pressed={theme === "light"} className={styles.themeButton} data-active={theme === "light"} onClick={() => onChange("light")} type="button">
+      <button
+        aria-label="Activar tema claro"
+        aria-pressed={theme === "light"}
+        className={styles.themeButton}
+        data-active={theme === "light"}
+        onClick={() => onChange("light")}
+        title="Tema claro"
+        type="button"
+      >
         <InflightIcon name="sun" size={17} />
       </button>
-      <button aria-pressed={theme === "dark"} className={styles.themeButton} data-active={theme === "dark"} onClick={() => onChange("dark")} type="button">
+      <button
+        aria-label="Activar tema oscuro"
+        aria-pressed={theme === "dark"}
+        className={styles.themeButton}
+        data-active={theme === "dark"}
+        onClick={() => onChange("dark")}
+        title="Tema oscuro"
+        type="button"
+      >
         <InflightIcon name="moon" size={17} />
       </button>
     </div>

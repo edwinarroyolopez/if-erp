@@ -64,7 +64,7 @@ export function ListsSection() {
             >
               <List>
                 {operationalRows.map((row) => (
-                  <ListRow aria-label={row.title} id={row.id} key={row.id} onClick={() => setSelectedId(row.id)} role="option" selected={selectedId === row.id}>
+                  <ListRow aria-label={row.title} aria-selected={selectedId === row.id} id={row.id} key={row.id} onClick={() => setSelectedId(row.id)} role="option" selected={selectedId === row.id}>
                     <ListItemLeading>
                       <Badge tone={row.tone}>{row.meta}</Badge>
                     </ListItemLeading>

@@ -22,9 +22,10 @@ export function SortableScrumCard({ card, onHandleKeyDown, onStatusChange, selec
       type: "card",
     },
   });
+  const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}>
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition: prefersReducedMotion ? undefined : transition }}>
       <ScrumCard
         card={card}
         dragHandleId={card.id}

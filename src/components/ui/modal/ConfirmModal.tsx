@@ -13,6 +13,7 @@ type ConfirmModalProps = {
   intent?: "primary" | "danger";
   supportingContent?: ReactNode;
   restoreFocusElement?: HTMLElement | null;
+  closeOnOverlayClick?: boolean;
 };
 
 export function ConfirmModal({
@@ -20,6 +21,7 @@ export function ConfirmModal({
   confirmLabel,
   description,
   intent = "primary",
+  closeOnOverlayClick = false,
   onConfirm,
   onOpenChange,
   open,
@@ -28,7 +30,7 @@ export function ConfirmModal({
   title,
 }: ConfirmModalProps) {
   return (
-    <Modal onOpenChange={onOpenChange} open={open} restoreFocusElement={restoreFocusElement}>
+    <Modal closeOnOverlayClick={closeOnOverlayClick} onOpenChange={onOpenChange} open={open} restoreFocusElement={restoreFocusElement}>
       <ModalOverlay />
       <ModalContent size="sm">
         <ModalHeader action={<ModalCloseButton />} description={description} title={title} />

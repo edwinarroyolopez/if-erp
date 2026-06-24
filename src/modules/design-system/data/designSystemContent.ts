@@ -146,7 +146,10 @@ export const tokenRows = [
   ["Brand accent", "#00C3EA"],
   ["Light primary", "#007A93"],
   ["Dark background", "#090D0F"],
-  ["Graphite", "#373737"],
+  ["Control height", "44px"],
+  ["Compact action height", "40px"],
+  ["Card radius", "18px"],
+  ["Focus ring", "1px + 4px"],
   ["Success", "#137A55"],
   ["Danger", "#B42336"],
 ] as const;

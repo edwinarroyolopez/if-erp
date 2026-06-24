@@ -59,6 +59,7 @@ export function InteractionSection() {
             <CardHeader description="Estados base" title="Action primitives" />
             <CardBody className={styles.componentRow}>
               <Button variant="primary">Primary</Button>
+              <Button loading variant="primary">Processing</Button>
               <Button variant="secondary">Secondary</Button>
               <Button variant="ghost">Ghost</Button>
               <Button disabled variant="secondary">Disabled</Button>

@@ -9,5 +9,5 @@ type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 export function Skeleton({ className, height, radius = "md", style, width, ...props }: SkeletonProps) {
-  return <div className={cn(styles.skeleton, className)} data-radius={radius} style={{ ...style, height, width }} {...props} />;
+  return <div aria-hidden={props["aria-hidden"] ?? true} className={cn(styles.skeleton, className)} data-radius={radius} style={{ ...style, height, width }} {...props} />;
 }

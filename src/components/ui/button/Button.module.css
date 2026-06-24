@@ -1,16 +1,21 @@
 .button {
-  height: 40px;
+  --button-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-surface) 78%, transparent);
+  min-height: var(--ds-control-height-compact);
   padding: 0 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--ds-radius-control);
   background: transparent;
   color: var(--ds-text);
   font: inherit;
   font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  box-shadow: var(--button-shadow);
   transition:
     transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
     background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
@@ -20,95 +25,136 @@
     opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
-.button:hover {
-  transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
+.leading,
+.trailing,
+.label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.label {
+  min-width: 0;
 }
 
 .button:focus-visible {
   outline: none;
-  box-shadow: var(--ds-focus-ring);
+  box-shadow: var(--button-shadow), var(--ds-focus-ring);
 }
 
 .button:active {
-  transform: scale(var(--ds-motion-scale-press));
+  transform: translateY(0) scale(var(--ds-motion-scale-press));
 }
 
 .button[data-variant="primary"] {
+  --button-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent);
   background: var(--ds-primary);
   color: var(--ds-on-primary);
 }
 
-.button[data-variant="primary"]:hover {
-  background: var(--ds-primary-hover);
-}
-
 .button[data-variant="secondary"] {
-  background: var(--ds-surface);
+  background: var(--ds-surface-raised);
   border-color: var(--ds-border);
-}
-
-.button[data-variant="secondary"]:hover {
-  background: var(--ds-surface-hover);
-  border-color: var(--ds-border-strong);
 }
 
 .button[data-variant="ghost"] {
   background: transparent;
-  border-color: var(--ds-border);
-  color: var(--ds-muted);
-}
-
-.button[data-variant="ghost"]:hover {
-  background: var(--ds-surface-hover);
-  border-color: var(--ds-border-strong);
+  border-color: transparent;
+  color: var(--ds-text);
+  box-shadow: none;
 }
 
 .button[data-variant="danger"] {
-  background: var(--ds-danger-bg);
+  --button-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent);
+  background: color-mix(in srgb, var(--ds-danger-bg) 62%, var(--ds-surface));
   color: var(--ds-danger);
-  border-color: color-mix(in srgb, var(--ds-danger) 28%, transparent);
-}
-
-.button[data-variant="danger"]:hover {
-  background: color-mix(in srgb, var(--ds-danger-bg) 86%, var(--ds-surface));
+  border-color: var(--ds-border-danger);
 }
 
 .button[data-size="sm"] {
-  height: 34px;
-  padding: 0 11px;
-  border-radius: 9px;
-  font-size: 12px;
+  min-height: var(--ds-control-height-sm);
+  padding: 0 var(--ds-control-padding-inline-sm);
+  border-radius: var(--ds-radius-sm);
+  font-size: 0.82rem;
 }
 
 .button:disabled {
   cursor: not-allowed;
-  opacity: var(--ds-motion-opacity-muted);
+  color: var(--ds-subtle);
   transform: none;
   box-shadow: none;
 }
 
 .button[data-variant="primary"]:disabled {
-  background: color-mix(in srgb, var(--ds-primary) 74%, var(--ds-surface));
+  background: color-mix(in srgb, var(--ds-primary) 72%, var(--ds-surface));
+  color: color-mix(in srgb, var(--ds-on-primary) 82%, transparent);
 }
 
 .button[data-variant="secondary"]:disabled,
 .button[data-variant="ghost"]:disabled {
-  background: var(--ds-surface-disabled);
+  background: var(--ds-surface-field-disabled);
   border-color: var(--ds-border);
+}
+
+.button[data-variant="danger"]:disabled {
+  background: color-mix(in srgb, var(--ds-danger-bg) 46%, var(--ds-surface));
+}
+
+.button[data-loading="true"] {
+  cursor: progress;
 }
 
 .button[data-shell="hero"][data-variant="secondary"] {
   color: var(--ds-hero-text);
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.14);
-}
-
-.button[data-shell="hero"][data-variant="secondary"]:hover {
-  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
 }
 
 .fullWidth {
   width: 100%;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: button-spin 700ms linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
+  }
+
+  .button[data-variant="primary"]:hover {
+    background: var(--ds-primary-hover);
+  }
+
+  .button[data-variant="secondary"]:hover {
+    background: var(--ds-surface-field-hover);
+    border-color: var(--ds-border-strong);
+  }
+
+  .button[data-variant="ghost"]:hover {
+    background: color-mix(in srgb, var(--ds-surface-field-hover) 92%, transparent);
+    border-color: color-mix(in srgb, var(--ds-border) 64%, transparent);
+  }
+
+  .button[data-variant="danger"]:hover {
+    background: color-mix(in srgb, var(--ds-danger-bg) 78%, var(--ds-surface));
+  }
+
+  .button[data-shell="hero"][data-variant="secondary"]:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -122,5 +168,11 @@
 
   .button:active {
     transform: none;
+  }
+
+  .spinner {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.52;
   }
 }

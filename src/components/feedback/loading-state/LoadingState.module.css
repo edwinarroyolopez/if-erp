@@ -2,9 +2,11 @@
   padding: 16px;
   display: grid;
   gap: 12px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface);
+  border: 1px solid var(--ds-border-info);
+  border-left-width: 3px;
+  border-radius: var(--ds-radius-card);
+  background: color-mix(in srgb, var(--ds-info-bg) 18%, var(--ds-surface-raised));
+  box-shadow: var(--ds-shadow-soft);
 }
 
 .bar {
@@ -26,7 +28,7 @@
 
 .copy p {
   color: var(--ds-muted);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   line-height: 1.45;
 }
 

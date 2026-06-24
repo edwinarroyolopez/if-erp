@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -61,11 +62,13 @@ export function ProjectsPage() {
         ) : (
           <List>
             {projects.map((project) => (
-              <ListRow key={project.id}>
-                <ListItemContent>
-                  <ListItemTitle>{project.name}</ListItemTitle>
-                  <ListItemDescription>{project.key}</ListItemDescription>
-                </ListItemContent>
+                <ListRow key={project.id}>
+                  <ListItemContent>
+                    <ListItemTitle>
+                      <Link href={`/projects/${project.id}`}>{project.name}</Link>
+                    </ListItemTitle>
+                    <ListItemDescription>{`${project.key} · Cliente ${project.clientId}`}</ListItemDescription>
+                  </ListItemContent>
                 <ListItemMeta>
                   <Badge tone={getStatusTone(project.status)}>{project.status}</Badge>
                 </ListItemMeta>

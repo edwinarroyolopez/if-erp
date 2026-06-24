@@ -1,0 +1,122 @@
+.control {
+  position: relative;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ds-on-primary);
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.box {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  pointer-events: none;
+  border: 1.5px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-surface-field);
+  color: var(--ds-on-primary);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-surface) 72%, transparent);
+  transition:
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.check {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.86);
+  transition:
+    opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.dash {
+  position: absolute;
+  width: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.control:active .box {
+  transform: scale(var(--ds-motion-scale-press));
+}
+
+.input:focus-visible + .box {
+  border-color: var(--ds-primary);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.control[data-checked="true"] .box,
+.control[data-indeterminate="true"] .box {
+  border-color: var(--ds-primary);
+  background: var(--ds-primary);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent);
+}
+
+.control[data-checked="true"] .check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.control[data-indeterminate="true"] .dash {
+  opacity: 1;
+}
+
+.control[data-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.control[data-disabled="true"] .box {
+  background: var(--ds-surface-field-disabled);
+  border-color: var(--ds-border);
+  box-shadow: none;
+}
+
+.control[data-readonly="true"] .box {
+  border-style: dashed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .control:hover .box {
+    border-color: var(--ds-primary);
+    background: var(--ds-surface-field-hover);
+  }
+
+  .control[data-checked="true"]:hover .box,
+  .control[data-indeterminate="true"]:hover .box {
+    background: var(--ds-primary-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box,
+  .check,
+  .dash {
+    transition: none;
+  }
+
+  .control:active .box {
+    transform: none;
+  }
+}

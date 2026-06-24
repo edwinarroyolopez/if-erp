@@ -1,0 +1,57 @@
+.bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 4;
+  margin-top: 20px;
+  padding: var(--ds-card-padding-compact) var(--ds-card-padding);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--ds-border-selected);
+  border-left-width: 3px;
+  border-radius: var(--ds-radius-card);
+  background: color-mix(in srgb, var(--ds-surface-raised) 92%, var(--ds-bg));
+  box-shadow: var(--ds-shadow-raised);
+  backdrop-filter: blur(14px);
+}
+
+.copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.copy strong,
+.copy p {
+  margin: 0;
+}
+
+.copy p {
+  color: var(--ds-muted);
+  font-size: 0.82rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .bar {
+    bottom: 12px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions {
+    justify-content: stretch;
+  }
+
+  .actions > * {
+    flex: 1 1 0;
+  }
+}

@@ -47,6 +47,13 @@ export function ListHeader({ children, className, ...props }: HTMLAttributes<HTM
 
 export function ListRow({ children, className, disabled = false, loading = false, onClick, selected = false, tone = "default", "aria-selected": ariaSelected, ...props }: ListRowProps) {
   const resolvedAriaSelected = ariaSelected ?? (props.role ? selected : undefined);
+  const interactive = Boolean(onClick);
+
+  const handleAction = () => {
+    if (!disabled) {
+      onClick?.();
+    }
+  };
 
   if (onClick && !props.role) {
     return (
@@ -58,11 +65,7 @@ export function ListRow({ children, className, disabled = false, loading = false
         data-loading={loading}
         data-selected={selected}
         data-tone={tone}
-        onClick={() => {
-          if (!disabled) {
-            onClick();
-          }
-        }}
+        onClick={handleAction}
         type="button"
         {...props}
       >
@@ -72,24 +75,31 @@ export function ListRow({ children, className, disabled = false, loading = false
   }
 
   return (
-    <div
-      aria-disabled={onClick ? disabled || undefined : undefined}
-      aria-selected={resolvedAriaSelected}
-      className={cn(styles.row, onClick && styles.rowButton, className)}
-      data-disabled={disabled}
-      data-interactive={onClick ? "true" : undefined}
-      data-loading={loading}
-      data-selected={selected}
-      data-tone={tone}
-      onClick={() => {
-        if (onClick && !disabled) {
-          onClick();
-        }
-      }}
-      {...props}
-    >
-      {children}
-    </div>
+      <div
+        aria-disabled={interactive ? disabled || undefined : undefined}
+        aria-selected={resolvedAriaSelected}
+        className={cn(styles.row, interactive && styles.rowButton, className)}
+        data-disabled={disabled}
+        data-interactive={interactive ? "true" : undefined}
+        data-loading={loading}
+        data-selected={selected}
+        data-tone={tone}
+        onClick={handleAction}
+        onKeyDown={(event) => {
+          if (!interactive || disabled) {
+            return;
+          }
+
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onClick?.();
+          }
+        }}
+        tabIndex={interactive ? (disabled ? -1 : props.tabIndex ?? 0) : props.tabIndex}
+        {...props}
+      >
+        {children}
+      </div>
   );
 }
 

@@ -190,7 +190,7 @@ export function DesignSystemPageClient() {
 
         <div className={styles.main}>
           <header className={styles.topbar}>
-            <IconButton aria-controls="design-system-nav" aria-expanded={mobileNavOpen} aria-label="Abrir menu" className={styles.menuButton} onClick={() => setMobileNavOpen((current) => !current)}>
+            <IconButton aria-controls="design-system-nav" aria-expanded={mobileNavOpen} aria-label={mobileNavOpen ? "Cerrar menu" : "Abrir menu"} className={styles.menuButton} onClick={() => setMobileNavOpen((current) => !current)}>
               <InflightIcon name="menu" size={19} />
             </IconButton>
 
@@ -230,7 +230,7 @@ export function DesignSystemPageClient() {
         </div>
       </div>
 
-      <Toast icon={<span className={styles.pulse} />} open={toast.open} text={toast.text} title={toast.title} tone={toast.tone} />
+      <Toast open={toast.open} text={toast.text} title={toast.title} tone={toast.tone} />
     </main>
   );
 }
@@ -265,6 +265,7 @@ function pickIcon(id: string) {
     case "inputs":
     case "textareas":
     case "selects":
+    case "selection-controls":
       return "test" as const;
     case "lists":
     case "operational-rows":

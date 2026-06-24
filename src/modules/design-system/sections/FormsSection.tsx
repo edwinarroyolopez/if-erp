@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { FormField } from "@/components/forms/form-field";
 import { InputGroup, InputPrefix, InputSuffix } from "@/components/forms/input-group";
 import { SelectField } from "@/components/forms/select-field";
+import { SelectionControl } from "@/components/forms/selection-control";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaField } from "@/components/forms/textarea-field";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +10,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import styles from "../DesignSystemPage.module.css";
 
 export function FormsSection() {
+  const [checked, setChecked] = useState(true);
+
   return (
     <>
       <section className={styles.section} id="form-primitives">
@@ -167,6 +171,39 @@ export function FormsSection() {
                   <option value="delivery">Delivery</option>
                 </SelectField>
               </FormField>
+            </CardBody>
+          </Card>
+        </div>
+      </section>
+
+      <section className={styles.section} id="selection-controls">
+        <div className={styles.sectionHeader}>
+          <div>
+            <div className={styles.eyebrow}>Selection controls</div>
+            <h2 className={styles.sectionTitle}>Checkbox propio con estados checked, mixed, readonly y disabled</h2>
+          </div>
+        </div>
+
+        <div className={styles.subsectionGrid}>
+          <Card>
+            <CardHeader description="Comportamiento reusable para filas completas y select all." title="SelectionControl" />
+            <CardBody className={styles.formGrid}>
+              <label className={styles.selectionDemoRow}>
+                <SelectionControl checked={checked} onChange={setChecked} />
+                <span>Interactive selection</span>
+              </label>
+              <label className={styles.selectionDemoRow}>
+                <SelectionControl checked={false} indeterminate onChange={() => undefined} />
+                <span>Indeterminate state</span>
+              </label>
+              <label className={styles.selectionDemoRow}>
+                <SelectionControl checked readOnly />
+                <span>Read only</span>
+              </label>
+              <label className={styles.selectionDemoRow}>
+                <SelectionControl checked={false} disabled />
+                <span>Disabled</span>
+              </label>
             </CardBody>
           </Card>
         </div>

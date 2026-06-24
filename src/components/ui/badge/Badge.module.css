@@ -1,36 +1,46 @@
 .badge {
-  min-height: 24px;
-  padding: 3px 8px;
+  min-height: 22px;
+  padding: 0 8px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 800;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-sm);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-meta-size);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .badge[data-tone="success"] {
   color: var(--ds-success);
-  background: var(--ds-success-bg);
+  border-color: var(--ds-border-success);
+  background: color-mix(in srgb, var(--ds-success-bg) 72%, var(--ds-surface));
 }
 
 .badge[data-tone="warning"] {
   color: var(--ds-warning);
-  background: var(--ds-warning-bg);
+  border-color: var(--ds-border-warning);
+  background: color-mix(in srgb, var(--ds-warning-bg) 72%, var(--ds-surface));
 }
 
 .badge[data-tone="danger"] {
   color: var(--ds-danger);
-  background: var(--ds-danger-bg);
+  border-color: var(--ds-border-danger);
+  background: color-mix(in srgb, var(--ds-danger-bg) 72%, var(--ds-surface));
 }
 
 .badge[data-tone="info"] {
-  color: var(--ds-primary);
-  background: var(--ds-info-bg);
+  color: var(--ds-info);
+  border-color: var(--ds-border-info);
+  background: color-mix(in srgb, var(--ds-info-bg) 76%, var(--ds-surface));
 }
 
 .badge[data-tone="neutral"] {
   color: var(--ds-muted);
-  background: var(--ds-surface-2);
+  border-color: var(--ds-border);
+  background: color-mix(in srgb, var(--ds-surface-2) 82%, var(--ds-surface));
 }

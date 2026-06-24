@@ -2,7 +2,7 @@ import styles from "./Avatar.module.css";
 
 export function Avatar({ initials, title }: { initials: string; title: string }) {
   return (
-    <div className={styles.avatar} title={title}>
+    <div aria-label={title} className={styles.avatar} role="img" title={title}>
       {initials}
     </div>
   );

@@ -21,7 +21,17 @@ export type InflightIconName =
   | "play"
   | "copy"
   | "search"
-  | "close";
+  | "close"
+  | "lock"
+  | "check"
+  | "building"
+  | "shield"
+  | "plus"
+  | "key"
+  | "chevron-down"
+  | "chevron-left"
+  | "info"
+  | "warning";
 
 type InflightIconProps = SVGProps<SVGSVGElement> & {
   name: InflightIconName;
@@ -87,5 +97,25 @@ function renderIcon(name: InflightIconName) {
       return <><circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" /><path d="m16 16 5 5" stroke="currentColor" strokeWidth="1.8" /></>;
     case "close":
       return <path d="M6 6 18 18M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />;
+    case "lock":
+      return <><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" strokeWidth="1.8" /><path d="M8 10V7.5A4 4 0 0 1 12 3.5a4 4 0 0 1 4 4V10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>;
+    case "check":
+      return <path d="m5 12 4.2 4.2L19 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />;
+    case "building":
+      return <><path d="M5 21V6.5L12 3l7 3.5V21" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01M11 21v-4h2v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>;
+    case "shield":
+      return <><path d="M12 3 5 6v5c0 4.6 2.7 8.8 7 10 4.3-1.2 7-5.4 7-10V6l-7-3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="m9.5 12 1.8 1.8 3.7-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></>;
+    case "plus":
+      return <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />;
+    case "key":
+      return <><circle cx="8.5" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.8" /><path d="M12 12h7m-2 0v3m-3-3v2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></>;
+    case "chevron-down":
+      return <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />;
+    case "chevron-left":
+      return <path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />;
+    case "info":
+      return <><circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" /><path d="M12 10v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="12" cy="7.2" r="0.8" fill="currentColor" /></>;
+    case "warning":
+      return <><path d="M12 4.5 20 19H4l8-14.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M12 9.5v4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="12" cy="16.4" r="0.8" fill="currentColor" /></>;
   }
 }

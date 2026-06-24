@@ -9,14 +9,15 @@
   justify-content: space-between;
   gap: 12px;
   color: var(--ds-text);
-  font-size: 0.82rem;
+  font-size: var(--ds-label-size);
   font-weight: 700;
   line-height: 1.35;
 }
 
 .required {
   color: var(--ds-subtle);
-  font-size: 0.67rem;
+  font-family: var(--ds-font-mono);
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -25,7 +26,7 @@
 .description,
 .error {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--ds-message-size);
   line-height: 1.45;
 }
 
@@ -43,6 +44,11 @@
 
 .field[data-invalid="true"] .label {
   color: color-mix(in srgb, var(--ds-danger) 78%, var(--ds-text));
+}
+
+.field[data-required="true"] .label > span:first-child::after {
+  content: " *";
+  color: color-mix(in srgb, var(--ds-danger) 62%, var(--ds-text));
 }
 
 .field[data-loading="true"] .label,

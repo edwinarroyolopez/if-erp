@@ -102,6 +102,66 @@ export const projectListResponseSchema = z.object({
   items: z.array(projectSchema),
 });
 
+export const projectDetailSchema = z.object({
+  id: z.string().min(1),
+  key: z.string().min(1),
+  name: z.string().min(1),
+  clientId: z.string().min(1),
+  status: z.string().min(1),
+  accessRoleIds: z.array(z.string().min(1)),
+});
+
+export const projectDocumentationChecklistItemSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  required: z.boolean(),
+  completed: z.boolean(),
+});
+
+export const projectDocumentationSchema = z.object({
+  id: z.string().min(1).optional(),
+  projectId: z.string().min(1),
+  parentPageId: z.string().optional(),
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().optional(),
+  bodyMarkdown: z.string().optional(),
+  pageType: z.string().optional(),
+  status: z.string().min(1),
+  version: z.number().int().min(1),
+  sortOrder: z.number().int().min(0).optional(),
+  checklist: z.array(projectDocumentationChecklistItemSchema),
+  createdBy: z.string().min(1),
+  updatedBy: z.string().min(1),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
+export const projectRoadmapItemSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  startDate: z.string().min(1),
+  endDate: z.string().min(1),
+  status: z.string().min(1),
+  owners: z.array(z.string().min(1)).optional(),
+  dependencies: z.array(z.string().min(1)).optional(),
+  deliveryRisk: z.string().optional(),
+});
+
+export const projectRoadmapSchema = z.object({
+  id: z.string().min(1).optional(),
+  projectId: z.string().min(1),
+  title: z.string().min(1),
+  status: z.string().min(1),
+  version: z.number().int().min(1),
+  horizonMonths: z.number().int().min(1).optional(),
+  notes: z.string().optional(),
+  items: z.array(projectRoadmapItemSchema),
+  createdBy: z.string().min(1),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
 export const missionSummarySchema = z.object({
   id: z.string().min(1),
   organizationId: z.string().min(1),
@@ -288,6 +348,10 @@ export type ApiErrorPayload = z.infer<typeof apiErrorPayloadSchema>;
 export type AuthCapabilitiesResponse = z.infer<typeof authCapabilitiesResponseSchema>;
 export type AuthMeResponse = z.infer<typeof authMeResponseSchema>;
 export type AuthWebSessionResponse = z.infer<typeof authWebSessionResponseSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type ProjectDetail = z.infer<typeof projectDetailSchema>;
+export type ProjectDocumentation = z.infer<typeof projectDocumentationSchema>;
+export type ProjectRoadmap = z.infer<typeof projectRoadmapSchema>;
 export type AccessPermissionListResponse = z.infer<typeof accessPermissionListResponseSchema>;
 export type AccessPermission = z.infer<typeof accessPermissionSchema>;
 export type AccessRoleListResponse = z.infer<typeof accessRoleListResponseSchema>;

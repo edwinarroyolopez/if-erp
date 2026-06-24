@@ -5,24 +5,21 @@
 
 .select {
   width: 100%;
-  min-height: 44px;
-  padding: 0 40px 0 14px;
+  min-height: var(--ds-control-height);
+  padding: 0 40px 0 var(--ds-control-padding-inline);
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
-  background: var(--ds-surface);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-field);
   color: var(--ds-text);
   font: inherit;
+  font-size: 0.92rem;
   appearance: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-surface) 76%, transparent);
   transition:
     background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
     border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
     box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
     color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
-}
-
-.select:hover {
-  background: var(--ds-surface-hover);
-  border-color: var(--ds-border-strong);
 }
 
 .select:focus-visible {
@@ -32,18 +29,29 @@
 }
 
 .wrapper[data-state="invalid"] .select {
-  border-color: color-mix(in srgb, var(--ds-danger) 38%, var(--ds-border));
+  border-color: var(--ds-border-danger);
   background: color-mix(in srgb, var(--ds-danger-bg) 24%, var(--ds-surface));
 }
 
+.wrapper[data-state="invalid"] .select:focus-visible {
+  border-color: var(--ds-danger);
+  box-shadow: var(--ds-focus-ring-danger);
+}
+
 .wrapper[data-state="success"] .select {
-  border-color: color-mix(in srgb, var(--ds-success) 42%, var(--ds-border));
+  border-color: var(--ds-border-success);
 }
 
 .wrapper[data-disabled="true"] .select {
   cursor: not-allowed;
-  background: var(--ds-surface-disabled);
+  background: var(--ds-surface-field-disabled);
   color: var(--ds-subtle);
+  box-shadow: none;
+}
+
+.wrapper[data-loading="true"] .select {
+  border-style: dashed;
+  border-color: var(--ds-border-info);
 }
 
 .indicator {
@@ -51,9 +59,15 @@
   top: 50%;
   right: 14px;
   color: var(--ds-muted);
-  font-size: 0.9rem;
   pointer-events: none;
   transform: translateY(-50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .select:hover {
+    background: var(--ds-surface-field-hover);
+    border-color: var(--ds-border-strong);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, RefObject } from "react";
-import { createContext, useContext, useEffect, useId, useRef } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { InflightIcon } from "@/lib/design-system/icons";
 import { cn } from "@/lib/design-system/utils";
@@ -10,6 +10,9 @@ import styles from "./Modal.module.css";
 type ModalContextValue = {
   close: () => void;
   titleId: string;
+  descriptionId: string;
+  hasDescription: boolean;
+  setHasDescription: (hasDescription: boolean) => void;
   setContentElement: (node: HTMLDivElement | null) => void;
   closeOnOverlayClick: boolean;
 };
@@ -40,8 +43,10 @@ export function Modal({
   restoreFocusElement,
 }: ModalProps) {
   const titleId = useId();
+  const descriptionId = useId();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const [hasDescription, setHasDescription] = useState(false);
   const setContentElement = (node: HTMLDivElement | null) => {
     contentRef.current = node;
   };
@@ -112,12 +117,15 @@ export function Modal({
 
   return createPortal(
     <ModalContext.Provider
-      value={{
-        close: () => onOpenChange(false),
-        closeOnOverlayClick,
-        setContentElement,
-        titleId,
-      }}
+        value={{
+          close: () => onOpenChange(false),
+          closeOnOverlayClick,
+          descriptionId,
+          hasDescription,
+          setHasDescription,
+          setContentElement,
+          titleId,
+        }}
     >
       <div className={styles.viewport}>
         {children}
@@ -144,10 +152,12 @@ export function ModalOverlay({ className, ...props }: HTMLAttributes<HTMLDivElem
 }
 
 export function ModalContent({ children, className, scrollable = false, size = "md", ...props }: ModalContentProps) {
-  const { setContentElement, titleId } = useModalContext();
+  const { descriptionId, hasDescription, setContentElement, titleId } = useModalContext();
+  const describedBy = props["aria-describedby"] ?? (hasDescription ? descriptionId : undefined);
 
   return (
     <div
+      aria-describedby={describedBy}
       aria-labelledby={titleId}
       aria-modal="true"
       className={cn(styles.content, className)}
@@ -164,7 +174,13 @@ export function ModalContent({ children, className, scrollable = false, size = "
 }
 
 export function ModalHeader({ action, description, title }: { title: string; description?: string; action?: ReactNode }) {
-  const { titleId } = useModalContext();
+  const { descriptionId, setHasDescription, titleId } = useModalContext();
+
+  useEffect(() => {
+    setHasDescription(Boolean(description));
+
+    return () => setHasDescription(false);
+  }, [description, setHasDescription]);
 
   return (
     <div className={styles.header}>
@@ -172,7 +188,7 @@ export function ModalHeader({ action, description, title }: { title: string; des
         <h2 className={styles.title} id={titleId}>
           {title}
         </h2>
-        {description ? <p className={styles.description}>{description}</p> : null}
+        {description ? <p className={styles.description} id={descriptionId}>{description}</p> : null}
       </div>
       {action}
     </div>

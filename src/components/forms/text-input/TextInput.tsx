@@ -23,8 +23,10 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
   return (
     <input
       {...props}
+      aria-busy={loading || field?.loading || undefined}
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
+      aria-required={(props.required ?? field?.required) || undefined}
       className={cn(styles.input, className)}
       data-disabled={disabled ?? field?.disabled}
       data-loading={loading || field?.loading}
@@ -32,6 +34,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
       data-state={invalid ? "invalid" : success ? "success" : "default"}
       disabled={disabled ?? field?.disabled}
       id={id ?? field?.controlId}
+      required={props.required ?? field?.required}
       readOnly={readOnly ?? field?.readOnly}
       ref={ref}
     />

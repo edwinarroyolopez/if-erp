@@ -1,21 +1,17 @@
 .group {
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: var(--ds-control-height);
+  padding: 0 var(--ds-control-padding-inline);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ds-control-gap);
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
-  background: var(--ds-surface);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-field);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-surface) 76%, transparent);
   transition:
     background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
     border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
     box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
-}
-
-.group:hover {
-  background: var(--ds-surface-hover);
-  border-color: var(--ds-border-strong);
 }
 
 .group:focus-within {
@@ -24,33 +20,54 @@
 }
 
 .group[data-state="invalid"] {
-  border-color: color-mix(in srgb, var(--ds-danger) 38%, var(--ds-border));
+  border-color: var(--ds-border-danger);
   background: color-mix(in srgb, var(--ds-danger-bg) 24%, var(--ds-surface));
 }
 
+.group[data-state="invalid"]:focus-within {
+  border-color: var(--ds-danger);
+  box-shadow: var(--ds-focus-ring-danger);
+}
+
 .group[data-state="success"] {
-  border-color: color-mix(in srgb, var(--ds-success) 42%, var(--ds-border));
+  border-color: var(--ds-border-success);
 }
 
 .group[data-readonly="true"] {
-  background: var(--ds-surface-2);
+  background: var(--ds-surface-field-readonly);
 }
 
 .group[data-disabled="true"] {
   cursor: not-allowed;
-  background: var(--ds-surface-disabled);
+  background: var(--ds-surface-field-disabled);
+  box-shadow: none;
+}
+
+.group[data-loading="true"] {
+  border-style: dashed;
+  border-color: var(--ds-border-info);
+  background: color-mix(in srgb, var(--ds-info-bg) 16%, var(--ds-surface-field-readonly));
 }
 
 .affix {
   display: inline-flex;
   align-items: center;
   color: var(--ds-muted);
-  font-size: 0.82rem;
+  font-family: var(--ds-font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
 .suffix {
   margin-left: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover {
+    background: var(--ds-surface-field-hover);
+    border-color: var(--ds-border-strong);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

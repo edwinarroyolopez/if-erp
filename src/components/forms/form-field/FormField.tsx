@@ -78,10 +78,12 @@ export function FormField({
       }}
     >
       <div
+        aria-busy={loading || undefined}
         className={cn(styles.field, className)}
         data-disabled={disabled}
         data-invalid={invalid}
         data-loading={loading}
+        data-required={required}
         data-readonly={readOnly}
         data-success={Boolean(success) && !invalid}
         {...props}
@@ -110,7 +112,7 @@ export function FieldDescription({ children, className, tone = "muted", ...props
   const field = useFormFieldState();
 
   return (
-    <p className={cn(styles.description, className)} data-tone={tone} id={tone === "success" ? field?.successId : field?.descriptionId} {...props}>
+    <p aria-live={tone === "success" ? "polite" : undefined} className={cn(styles.description, className)} data-tone={tone} id={tone === "success" ? field?.successId : field?.descriptionId} {...props}>
       {children}
     </p>
   );

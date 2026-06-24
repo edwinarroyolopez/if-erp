@@ -83,12 +83,13 @@ export function FoundationsSection({ onThemeChange, theme }: FoundationsSectionP
             <h2 className={styles.sectionTitle}>Buttons e icon buttons</h2>
           </div>
         </div>
-        <Card>
-          <CardBody className={styles.componentRow}>
-            <Button variant="primary">Primary</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="danger">Danger</Button>
+          <Card>
+            <CardBody className={styles.componentRow}>
+              <Button variant="primary">Primary</Button>
+              <Button loading variant="primary">Syncing</Button>
+              <Button variant="secondary">Secondary</Button>
+              <Button variant="ghost">Ghost</Button>
+              <Button variant="danger">Danger</Button>
             <Button size="sm" variant="secondary">Small</Button>
             <IconButton aria-label="Notificaciones"><InflightIcon name="bell" size={18} /></IconButton>
             <Avatar initials="EA" title="Edwin Arroyo" />

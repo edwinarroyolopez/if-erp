@@ -1,14 +1,16 @@
 .searchWrap {
-  width: min(330px, 28vw);
-  height: 40px;
-  padding: 0 12px;
+  width: min(100%, 22rem);
+  min-width: 0;
+  min-height: var(--ds-control-height-compact);
+  padding: 0 var(--ds-control-padding-inline);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-control-gap);
   border: 1px solid var(--ds-border);
-  border-radius: 11px;
-  background: var(--ds-surface);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-raised);
   color: var(--ds-muted);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-surface) 76%, transparent);
   transition:
     background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
     border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
@@ -19,31 +21,34 @@
   width: 100%;
 }
 
-.searchWrap:hover {
-  background: var(--ds-surface-hover);
-  border-color: var(--ds-border-strong);
-}
-
 .searchWrap:focus-within {
   border-color: var(--ds-primary);
   box-shadow: var(--ds-focus-ring);
 }
 
+.searchWrap[data-disabled="true"] {
+  background: var(--ds-surface-field-disabled);
+  color: var(--ds-subtle);
+}
+
 .searchInput {
   width: 100%;
+  min-width: 0;
   border: 0;
   outline: none;
   background: transparent;
   color: var(--ds-text);
+  font-size: 0.92rem;
 }
 
 .searchInput::placeholder {
   color: var(--ds-subtle);
 }
 
-@media (max-width: 820px) {
-  .searchWrap[data-full-width="false"] {
-    display: none;
+@media (hover: hover) and (pointer: fine) {
+  .searchWrap:hover {
+    background: var(--ds-surface-field-hover);
+    border-color: var(--ds-border-strong);
   }
 }
 

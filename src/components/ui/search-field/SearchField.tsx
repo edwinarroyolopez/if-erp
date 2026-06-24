@@ -7,15 +7,19 @@ export type SearchFieldProps = {
   onSubmit: () => void;
   placeholder: string;
   fullWidth?: boolean;
+  label?: string;
+  disabled?: boolean;
 };
 
-export function SearchField({ fullWidth = false, onChange, onSubmit, placeholder, value }: SearchFieldProps) {
+export function SearchField({ disabled = false, fullWidth = false, label, onChange, onSubmit, placeholder, value }: SearchFieldProps) {
   return (
-    <label className={styles.searchWrap} data-full-width={fullWidth}>
+    <label className={styles.searchWrap} data-disabled={disabled} data-full-width={fullWidth}>
       <InflightIcon name="search" size={16} />
       <input
-        aria-label={placeholder}
+        aria-label={label ?? placeholder}
         className={styles.searchInput}
+        disabled={disabled}
+        enterKeyHint="search"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
@@ -24,6 +28,8 @@ export function SearchField({ fullWidth = false, onChange, onSubmit, placeholder
           }
         }}
         placeholder={placeholder}
+        spellCheck={false}
+        type="search"
         value={value}
       />
     </label>

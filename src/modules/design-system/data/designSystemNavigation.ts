@@ -25,6 +25,7 @@ export const designSystemNavigationItems: NavigationItem[] = [
   { id: "inputs", label: "Inputs", group: "COMPONENTS", keywords: ["text input", "prefix", "suffix", "readonly"] },
   { id: "textareas", label: "Textareas", group: "COMPONENTS", keywords: ["textarea", "notes", "multiline"] },
   { id: "selects", label: "Selects", group: "COMPONENTS", keywords: ["select", "native", "fallback"] },
+  { id: "selection-controls", label: "Selection Controls", group: "COMPONENTS", keywords: ["checkbox", "mixed", "readonly", "selection"] },
   { id: "lists", label: "Lists", group: "COMPONENTS", keywords: ["list", "selectable list", "rows"] },
   { id: "operational-rows", label: "Operational Rows", group: "COMPONENTS", keywords: ["operational", "metadata", "actions"] },
   { id: "modals", label: "Modals", group: "COMPONENTS", keywords: ["modal", "dialog", "confirm", "form modal"] },

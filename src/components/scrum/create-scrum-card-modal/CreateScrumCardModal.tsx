@@ -44,10 +44,13 @@ const initialState = {
   estimate: "",
 };
 
+const createScrumCardFormId = "create-scrum-card-form";
+
 export function CreateScrumCardModal({ onCreate, onOpenChange, onValidationError, open, project }: CreateScrumCardModalProps) {
   const [form, setForm] = useState(initialState);
   const [errors, setErrors] = useState<FieldErrors>({});
   const titleRef = useRef<HTMLInputElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const resetForm = () => {
     setForm(initialState);
@@ -63,9 +66,7 @@ export function CreateScrumCardModal({ onCreate, onOpenChange, onValidationError
     return null;
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const submitCard = () => {
     const nextErrors: FieldErrors = {};
     const title = form.title.trim();
     const estimateValue = form.estimate.trim();
@@ -100,6 +101,15 @@ export function CreateScrumCardModal({ onCreate, onOpenChange, onValidationError
     onOpenChange(false);
   };
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    submitCard();
+  };
+
+  const handleSave = () => {
+    submitCard();
+  };
+
   return (
     <FormModal
       description={`Crear una card nueva para ${project.name}.`}
@@ -108,7 +118,7 @@ export function CreateScrumCardModal({ onCreate, onOpenChange, onValidationError
           <Button onClick={handleClose} variant="ghost">
             Cancelar
           </Button>
-          <Button form="create-scrum-card-form" type="submit" variant="primary">
+          <Button onClick={handleSave} type="submit" variant="primary">
             Guardar card
           </Button>
         </>
@@ -125,7 +135,7 @@ export function CreateScrumCardModal({ onCreate, onOpenChange, onValidationError
       open={open}
       title="Nueva Scrum card"
     >
-      <form className={styles.form} id="create-scrum-card-form" onSubmit={handleSubmit}>
+      <form className={styles.form} id={createScrumCardFormId} ref={formRef} onSubmit={handleSubmit}>
         <FormField description="Nombre corto para escanear backlog y drop feedback." error={errors.title} label="Titulo" required>
           <TextInput onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Ej. Confirmar handoff con operaciones" ref={titleRef} value={form.title} />
         </FormField>

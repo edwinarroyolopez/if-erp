@@ -1,20 +1,26 @@
 .feedback {
+  position: relative;
   padding: 14px 16px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
   align-items: start;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface);
+  border-left-width: 3px;
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-surface-raised);
+  box-shadow: var(--ds-shadow-soft);
 }
 
 .marker {
-  width: 10px;
-  height: 10px;
-  margin-top: 5px;
-  border-radius: 999px;
-  background: var(--ds-info);
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-info-bg) 84%, var(--ds-surface));
+  color: var(--ds-info);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-surface) 72%, transparent);
 }
 
 .copy {
@@ -22,14 +28,19 @@
   gap: 6px;
 }
 
-.copy strong,
+.title,
 .copy p {
   margin: 0;
 }
 
+.title {
+  color: var(--ds-text);
+  line-height: 1.3;
+}
+
 .copy p {
   color: var(--ds-muted);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   line-height: 1.45;
 }
 
@@ -39,35 +50,38 @@
 }
 
 .feedback[data-tone="success"] {
-  border-color: color-mix(in srgb, var(--ds-success) 24%, var(--ds-border));
-  background: color-mix(in srgb, var(--ds-success-bg) 34%, var(--ds-surface));
+  border-color: var(--ds-border-success);
+  background: color-mix(in srgb, var(--ds-success-bg) 26%, var(--ds-surface-raised));
 }
 
 .feedback[data-tone="success"] .marker {
-  background: var(--ds-success);
+  background: color-mix(in srgb, var(--ds-success-bg) 84%, var(--ds-surface));
+  color: var(--ds-success);
 }
 
 .feedback[data-tone="warning"] {
-  border-color: color-mix(in srgb, var(--ds-warning) 26%, var(--ds-border));
-  background: color-mix(in srgb, var(--ds-warning-bg) 34%, var(--ds-surface));
+  border-color: var(--ds-border-warning);
+  background: color-mix(in srgb, var(--ds-warning-bg) 24%, var(--ds-surface-raised));
 }
 
 .feedback[data-tone="warning"] .marker {
-  background: var(--ds-warning);
+  background: color-mix(in srgb, var(--ds-warning-bg) 84%, var(--ds-surface));
+  color: var(--ds-warning);
 }
 
 .feedback[data-tone="danger"] {
-  border-color: color-mix(in srgb, var(--ds-danger) 26%, var(--ds-border));
-  background: color-mix(in srgb, var(--ds-danger-bg) 34%, var(--ds-surface));
+  border-color: var(--ds-border-danger);
+  background: color-mix(in srgb, var(--ds-danger-bg) 22%, var(--ds-surface-raised));
 }
 
 .feedback[data-tone="danger"] .marker {
-  background: var(--ds-danger);
+  background: color-mix(in srgb, var(--ds-danger-bg) 84%, var(--ds-surface));
+  color: var(--ds-danger);
 }
 
 .feedback[data-tone="info"] {
-  border-color: color-mix(in srgb, var(--ds-info) 24%, var(--ds-border));
-  background: color-mix(in srgb, var(--ds-info-bg) 34%, var(--ds-surface));
+  border-color: var(--ds-border-info);
+  background: color-mix(in srgb, var(--ds-info-bg) 22%, var(--ds-surface-raised));
 }
 
 .feedback[data-compact="true"] {

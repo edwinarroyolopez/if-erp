@@ -22,9 +22,9 @@ const variantIcons: Record<EmptyStateVariant, ReactNode> = {
   search: <InflightIcon name="search" size={26} />,
   missions: <InflightIcon name="flight" size={26} />,
   media: <InflightIcon name="image" size={26} />,
-  permissions: <InflightIcon name="settings" size={26} />,
-  error: <InflightIcon name="event" size={26} />,
-  readonly: <InflightIcon name="data" size={26} />,
+  permissions: <InflightIcon name="shield" size={26} />,
+  error: <InflightIcon name="warning" size={26} />,
+  readonly: <InflightIcon name="lock" size={26} />,
 };
 
 export function EmptyState({

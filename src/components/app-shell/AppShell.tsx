@@ -91,7 +91,7 @@ export function AppShell({
     <div className={styles.shell}>
       {mobileNavigationOpen ? <button aria-label="Cerrar navegacion" className={styles.backdrop} onClick={closeMobileNavigation} type="button" /> : null}
 
-      <aside className={styles.sidebar}>
+      <aside aria-label="Navegacion principal" className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
           <BrandBlock subtitle="Operational ERP" />
         </div>
@@ -114,7 +114,7 @@ export function AppShell({
         </nav>
       </aside>
 
-      <aside className={styles.mobileDrawer} data-open={mobileNavigationOpen} ref={drawerRef}>
+      <aside aria-hidden={!mobileNavigationOpen} aria-label="Navegacion principal" className={styles.mobileDrawer} data-open={mobileNavigationOpen} id="app-shell-navigation" ref={drawerRef}>
         <div className={styles.sidebarHeader}>
           <BrandBlock subtitle="Operational ERP" />
         </div>
@@ -122,12 +122,16 @@ export function AppShell({
           {groups.map((group) => (
             <div className={styles.group} key={group.id}>
               <p className={styles.groupLabel}>{group.label}</p>
-              {group.items.map((item) => (
-                <Link className={styles.link} href={item.href} key={item.id} onClick={closeMobileNavigation}>
-                  <InflightIcon name={item.icon} size={18} />
-                  <span>{item.label}</span>
-                </Link>
-              ))}
+              {group.items.map((item) => {
+                const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+
+                return (
+                  <Link aria-current={active ? "page" : undefined} className={styles.link} data-active={active} href={item.href} key={item.id} onClick={closeMobileNavigation}>
+                    <InflightIcon name={item.icon} size={18} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
             </div>
           ))}
         </nav>
@@ -136,7 +140,7 @@ export function AppShell({
       <div className={styles.main}>
         <header className={styles.topbar}>
           <div className={styles.topbarLead}>
-            <IconButton aria-expanded={mobileNavigationOpen} aria-label="Abrir navegacion" className={styles.menuButton} onClick={() => setMobileNavigationOpen(true)}>
+            <IconButton aria-controls="app-shell-navigation" aria-expanded={mobileNavigationOpen} aria-label={mobileNavigationOpen ? "Cerrar navegacion" : "Abrir navegacion"} className={styles.menuButton} onClick={() => setMobileNavigationOpen(!mobileNavigationOpen)}>
               <InflightIcon name="menu" size={18} />
             </IconButton>
             <div>
@@ -149,6 +153,7 @@ export function AppShell({
             {organizationsQuery.data && organizationsQuery.data.items.length > 1 ? (
               <div className={styles.organizationControl}>
                 <SelectField
+                  aria-label="Cambiar organizacion activa"
                   disabled={activateOrganizationMutation.isPending}
                   onChange={(event) => {
                     const nextOrganizationId = event.target.value;

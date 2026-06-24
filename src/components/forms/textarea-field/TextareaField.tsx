@@ -22,14 +22,18 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
   return (
     <textarea
       {...props}
+      aria-busy={field?.loading || undefined}
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
+      aria-required={(props.required ?? field?.required) || undefined}
       className={cn(styles.textarea, className)}
       data-disabled={disabled ?? field?.disabled}
+      data-loading={field?.loading}
       data-readonly={readOnly ?? field?.readOnly}
       data-state={invalid ? "invalid" : success ? "success" : "default"}
       disabled={disabled ?? field?.disabled}
       id={id ?? field?.controlId}
+      required={props.required ?? field?.required}
       readOnly={readOnly ?? field?.readOnly}
       ref={ref}
       rows={rows}

@@ -7,21 +7,28 @@ describe("project contracts", () => {
     items: [
       {
         id: "project-1",
+        organizationId: "org-1",
+        projectKind: "CLIENT",
         key: "ATLAS-001",
         name: "Proyecto Atlas",
         clientId: "client-1",
         status: "ACTIVE",
+        health: "ON_TRACK",
       },
     ],
   } as const;
 
   const projectDetailPayload = {
     id: "project-1",
+    organizationId: "org-1",
+    projectKind: "CLIENT",
     key: "ATLAS-001",
     name: "Proyecto Atlas",
     clientId: "client-1",
     status: "ACTIVE",
+    health: "ON_TRACK",
     accessRoleIds: ["role-1", "role-2"],
+    accessPolicyVersion: 1,
   } as const;
 
   test("parses valid project list payload", () => {
@@ -45,6 +52,8 @@ describe("project contracts", () => {
         name: "Proyecto Atlas",
         clientId: "client-1",
         status: "ACTIVE",
+        projectKind: "CLIENT",
+        health: "ON_TRACK",
       });
     }).toThrow();
   });

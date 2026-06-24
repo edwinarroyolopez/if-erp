@@ -17,7 +17,30 @@ export function getPublicEnv(rawEnv: RuntimeEnv = getRuntimeEnv()): PublicEnv {
     throw new Error("NEXT_PUBLIC_API_BASE_URL is required and must be a valid URL.");
   }
 
-  return result.data;
+  return {
+    NEXT_PUBLIC_API_BASE_URL: normalizeLoopbackApiBaseUrl(
+      result.data.NEXT_PUBLIC_API_BASE_URL,
+      getBrowserHostname(),
+    ),
+  };
+}
+
+export function normalizeLoopbackApiBaseUrl(baseUrl: string, browserHostname?: string) {
+  if (!browserHostname) {
+    return baseUrl;
+  }
+
+  const url = new URL(baseUrl);
+  if (!isLoopbackHost(browserHostname) || !isLoopbackHost(url.hostname)) {
+    return baseUrl;
+  }
+
+  if (browserHostname === url.hostname) {
+    return baseUrl;
+  }
+
+  url.hostname = browserHostname;
+  return url.toString().replace(/\/$/, "");
 }
 
 function getRuntimeEnv(): RuntimeEnv {
@@ -35,4 +58,16 @@ function getRuntimeEnv(): RuntimeEnv {
   }
 
   return {};
+}
+
+function getBrowserHostname() {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+
+  return window.location.hostname;
+}
+
+function isLoopbackHost(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1";
 }

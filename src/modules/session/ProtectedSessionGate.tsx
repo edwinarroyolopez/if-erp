@@ -22,11 +22,22 @@ export function ProtectedSessionGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     configureApiClient({
-      onSessionInvalid: () => {
-        router.replace("/login");
+      onSessionInvalid: (error) => {
+        const nextPath = resolveSafeNextPath(pathname);
+        const searchParams = new URLSearchParams();
+
+        if (nextPath) {
+          searchParams.set("next", nextPath);
+        }
+        searchParams.set("session", "expired");
+        if (error.requestId) {
+          searchParams.set("requestId", error.requestId);
+        }
+
+        router.replace(`/login?${searchParams.toString()}`);
       },
     });
-  }, [router]);
+  }, [pathname, router]);
 
   useEffect(() => {
     if (status !== "anonymous") {
@@ -38,14 +49,14 @@ export function ProtectedSessionGate({ children }: { children: ReactNode }) {
   }, [pathname, router, status]);
 
   useEffect(() => {
-    if (status !== "authenticated" || !meQuery.data || isSetupRoute) {
+    if (status !== "authenticated" || !meQuery.data || isSetupRoute || meQuery.isFetching) {
       return;
     }
 
     if (!meQuery.data.session.activeOrganizationId) {
       router.replace("/organization/setup");
     }
-  }, [isSetupRoute, meQuery.data, router, status]);
+  }, [isSetupRoute, meQuery.data, meQuery.isFetching, router, status]);
 
   if (status === "bootstrapping") {
     return <SessionBootstrapState />;
@@ -82,6 +93,10 @@ export function ProtectedSessionGate({ children }: { children: ReactNode }) {
         />
       </SessionBootstrapState>
     );
+  }
+
+  if (!isSetupRoute && !meQuery.data.session.activeOrganizationId && meQuery.isFetching) {
+    return <SessionBootstrapState description="Actualizando tu organizacion activa." title="Preparando tu espacio" />;
   }
 
   if (!isSetupRoute && !meQuery.data.session.activeOrganizationId) {

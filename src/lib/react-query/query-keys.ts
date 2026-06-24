@@ -29,6 +29,7 @@ export const projectKeys = {
   list: (organizationId: string, filters: QueryFilters = {}) =>
     [...projectKeys.all, organizationId, filters] as const,
   detail: (projectId: string) => [...projectKeys.all, "detail", projectId] as const,
+  readiness: (projectId: string) => [...projectKeys.all, "readiness", projectId] as const,
   documentation: (projectId: string) => [...projectKeys.all, "documentation", projectId] as const,
   roadmap: (projectId: string) => [...projectKeys.all, "roadmap", projectId] as const,
 };

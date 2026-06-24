@@ -158,10 +158,12 @@ async function installProductFetchMock(
           items: [
             {
               id: "project-1",
+              projectKind: "CLIENT",
               key: "ATLAS-001",
               name: "Proyecto Atlas",
               clientId: "client-1",
               status: "ACTIVE",
+              health: "ON_TRACK",
             },
           ],
         }),
@@ -188,11 +190,33 @@ async function installProductFetchMock(
         contentType: "application/json",
         body: JSON.stringify({
           id: "project-1",
+          organizationId: "org-1",
+          projectKind: "CLIENT",
           key: "ATLAS-001",
           name: "Proyecto Atlas",
           clientId: "client-1",
           status: "ACTIVE",
+          health: "ON_TRACK",
           accessRoleIds: ["role-1", "role-2"],
+          accessPolicyVersion: 1,
+        }),
+      });
+      return;
+    }
+
+    if (path.endsWith("/api/v1/projects/project-1/readiness")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          level: "DOCUMENTING",
+          nextLevel: "DOCUMENTED",
+          blockingReasons: [
+            {
+              code: "REQUIRED_DOCUMENTATION_APPROVAL_REQUIRED",
+              message: "Faltan paginas documentales obligatorias aprobadas",
+            },
+          ],
         }),
       });
       return;

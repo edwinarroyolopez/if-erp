@@ -9,14 +9,26 @@ import { FormField } from "@/components/forms/form-field";
 import { TextInput } from "@/components/forms/text-input";
 import { BrandBlock } from "@/components/layout/brand-block";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
-import { getReasonCodeCopy, getReasonCodeRequestId } from "@/lib/errors/reason-code-copy";
+import {
+  getReasonCodeCopy,
+  getReasonCodeRequestId,
+  getSessionStatusCopy,
+} from "@/lib/errors/reason-code-copy";
 import { useThemePreference } from "@/lib/theme/use-theme-preference";
 import { useLoginMutation } from "@/modules/auth/auth.hooks";
 import { resolveSafeNextPath } from "@/modules/session/safe-next";
 import { sessionStore } from "@/stores/session.store";
 import styles from "./LoginForm.module.css";
 
-export function LoginForm({ nextPath }: { nextPath?: string }) {
+export function LoginForm({
+  nextPath,
+  sessionRequestId,
+  sessionStatus,
+}: {
+  nextPath?: string;
+  sessionRequestId?: string;
+  sessionStatus?: string;
+}) {
   const router = useRouter();
   const emailRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
@@ -32,8 +44,15 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       return validationError;
     }
 
+    const sessionCopy = getSessionStatusCopy(sessionStatus);
+    if (sessionCopy) {
+      return sessionCopy;
+    }
+
     return getReasonCodeCopy(loginMutation.error, "No pudimos conectar con InflightOS.");
-  }, [loginMutation.error, validationError]);
+  }, [loginMutation.error, sessionStatus, validationError]);
+
+  const feedbackRequestId = getReasonCodeRequestId(loginMutation.error) ?? sessionRequestId;
 
   return (
     <div className={styles.page}>
@@ -49,9 +68,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             <p>Accede al contexto operativo y recupera tu sesion web segura.</p>
           </div>
 
-          {(validationError || loginMutation.isError) ? (
+          {(validationError || loginMutation.isError || sessionStatus) ? (
             <InlineFeedback
-              description={getReasonCodeRequestId(loginMutation.error) ? `Request ID: ${getReasonCodeRequestId(loginMutation.error)}` : undefined}
+              description={feedbackRequestId ? `Request ID: ${feedbackRequestId}` : undefined}
               role="alert"
               title={errorCopy}
               tone="danger"

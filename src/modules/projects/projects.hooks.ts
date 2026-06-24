@@ -6,8 +6,14 @@ import {
   createProject,
   fetchProject,
   fetchProjectDocumentation,
+  fetchProjectReadiness,
   fetchProjectRoadmap,
   fetchProjects,
+  updateProjectDocumentation,
+  updateProjectRoadmap,
+  type ProjectDocumentationUpdatePayload,
+  type ProjectRoadmapUpdatePayload,
+  type CreateProjectInput,
 } from "./projects.service";
 
 export function useProjects(organizationId: string, enabled: boolean) {
@@ -26,11 +32,33 @@ export function useProject(projectId: string, enabled: boolean) {
   });
 }
 
+export function useProjectReadiness(projectId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: projectKeys.readiness(projectId),
+    queryFn: () => fetchProjectReadiness(projectId),
+    enabled,
+  });
+}
+
 export function useProjectDocumentation(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.documentation(projectId),
     queryFn: () => fetchProjectDocumentation(projectId),
     enabled,
+  });
+}
+
+export function useUpdateProjectDocumentation(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: ProjectDocumentationUpdatePayload) =>
+      updateProjectDocumentation(projectId, payload),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: projectKeys.documentation(projectId),
+      });
+    },
   });
 }
 
@@ -42,11 +70,25 @@ export function useProjectRoadmap(projectId: string, enabled: boolean) {
   });
 }
 
+export function useUpdateProjectRoadmap(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: ProjectRoadmapUpdatePayload) =>
+      updateProjectRoadmap(projectId, payload),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: projectKeys.roadmap(projectId),
+      });
+    },
+  });
+}
+
 export function useCreateProjectMutation(organizationId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: createProject,
+    mutationFn: (input: CreateProjectInput) => createProject(input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: projectKeys.list(organizationId) });
     },

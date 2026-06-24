@@ -21,7 +21,7 @@ const refreshResponseBody = {
 
 describe("apiRequest", () => {
   beforeEach(() => {
-    process.env.NEXT_PUBLIC_API_BASE_URL = "http://127.0.0.1:3101";
+    process.env.NEXT_PUBLIC_API_BASE_URL = "http://127.0.0.1:7000";
     resetSessionStore();
     resetRefreshCoordinator();
     resetQueryClientForTests();

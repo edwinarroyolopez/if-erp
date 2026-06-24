@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -12,8 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test tests/e2e/design-system.spec.ts tests/e2e/product.spec.ts tests/e2e/access-page.spec.ts",
     "test:visual": "npm run build && playwright test tests/visual/design-system.visual.spec.ts tests/visual/access-page.visual.spec.ts",
-    "test:e2e:product:real": "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:3101 npm run build && E2E_REAL_BACKEND=1 NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:3101 playwright test tests/e2e/session-contract-real.spec.ts",
-    "test:e2e:product": "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:3101 npm run build && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:3101 playwright test tests/e2e/product.spec.ts tests/e2e/access-page.spec.ts"
+    "test:e2e:product:real": "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:7000 npm run build && E2E_REAL_BACKEND=1 NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:7000 playwright test tests/e2e/session-contract-real.spec.ts",
+    "test:e2e:product": "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:7000 npm run build && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:7000 playwright test tests/e2e/product.spec.ts tests/e2e/access-page.spec.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

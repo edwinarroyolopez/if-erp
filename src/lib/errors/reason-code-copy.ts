@@ -27,3 +27,11 @@ export function getReasonCodeRequestId(error: unknown) {
 
   return error.requestId;
 }
+
+export function getSessionStatusCopy(sessionStatus?: string) {
+  if (sessionStatus !== "expired") {
+    return undefined;
+  }
+
+  return "Tu sesion no pudo recuperarse automaticamente. Inicia sesion nuevamente para continuar.";
+}

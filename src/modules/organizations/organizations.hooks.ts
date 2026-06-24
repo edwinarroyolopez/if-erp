@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authKeys, organizationKeys } from "@/lib/react-query/query-keys";
+import type { AuthCapabilitiesResponse, AuthMeResponse } from "@/services/api/api-contracts";
 import { sessionStore } from "@/stores/session.store";
 import {
   activateOrganization,
@@ -22,13 +23,12 @@ export function useBootstrapOrganizationMutation() {
 
   return useMutation({
     mutationFn: bootstrapOrganization,
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
       sessionStore.getState().updateAccessToken(result.accessToken);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: authKeys.me() }),
-        queryClient.invalidateQueries({ queryKey: authKeys.capabilities() }),
-        queryClient.invalidateQueries({ queryKey: organizationKeys.accessible() }),
-      ]);
+      setActiveOrganizationInAuthCache(queryClient, result.id);
+      void queryClient.invalidateQueries({ queryKey: authKeys.me() });
+      void queryClient.invalidateQueries({ queryKey: authKeys.capabilities() });
+      void queryClient.invalidateQueries({ queryKey: organizationKeys.accessible() });
     },
   });
 }
@@ -38,13 +38,44 @@ export function useActivateOrganizationMutation() {
 
   return useMutation({
     mutationFn: activateOrganization,
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
       sessionStore.getState().updateAccessToken(result.accessToken);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: authKeys.me() }),
-        queryClient.invalidateQueries({ queryKey: authKeys.capabilities() }),
-        queryClient.invalidateQueries({ queryKey: organizationKeys.accessible() }),
-      ]);
+      setActiveOrganizationInAuthCache(queryClient, result.activeOrganization.id);
+      void queryClient.invalidateQueries({ queryKey: authKeys.me() });
+      void queryClient.invalidateQueries({ queryKey: authKeys.capabilities() });
+      void queryClient.invalidateQueries({ queryKey: organizationKeys.accessible() });
     },
   });
+}
+
+function setActiveOrganizationInAuthCache(
+  queryClient: ReturnType<typeof useQueryClient>,
+  organizationId: string,
+) {
+  queryClient.setQueryData<AuthMeResponse | undefined>(authKeys.me(), (current) => {
+    if (!current) {
+      return current;
+    }
+
+    return {
+      ...current,
+      session: {
+        ...current.session,
+        activeOrganizationId: organizationId,
+      },
+    };
+  });
+  queryClient.setQueryData<AuthCapabilitiesResponse | undefined>(
+    authKeys.capabilities(),
+    (current) => {
+      if (!current) {
+        return current;
+      }
+
+      return {
+        ...current,
+        activeOrganizationId: organizationId,
+      };
+    },
+  );
 }

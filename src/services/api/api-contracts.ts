@@ -90,26 +90,69 @@ export const clientListResponseSchema = z.object({
   items: z.array(clientSchema),
 });
 
+export const projectKindSchema = z.enum(["CLIENT", "INTERNAL"]);
+export const projectLifecycleSchema = z.enum([
+  "DRAFT",
+  "ACTIVE",
+  "ON_HOLD",
+  "COMPLETED",
+  "CANCELLED",
+  "ARCHIVED",
+]);
+export const projectHealthSchema = z.enum(["ON_TRACK", "AT_RISK", "BLOCKED"]);
+export const projectReadinessLevelSchema = z.enum([
+  "EMPTY",
+  "DOCUMENTING",
+  "DOCUMENTED",
+  "ROADMAP_READY",
+  "BACKLOG_READY",
+  "READY_TO_START",
+]);
+
 export const projectSchema = z.object({
   id: z.string().min(1),
+  organizationId: z.string().min(1).optional(),
+  projectKind: projectKindSchema,
   key: z.string().min(1),
   name: z.string().min(1),
-  clientId: z.string().min(1),
-  status: z.string().min(1),
-});
+  description: z.string().optional(),
+  objective: z.string().optional(),
+  ownerUserId: z.string().optional(),
+  clientId: z.string().min(1).optional(),
+  opportunityId: z.string().min(1).optional(),
+  status: projectLifecycleSchema,
+  health: projectHealthSchema,
+  healthReason: z.string().optional(),
+  healthUpdatedAt: z.string().optional(),
+  healthUpdatedBy: z.string().optional(),
+  startDate: z.string().optional(),
+  targetDate: z.string().optional(),
+  accessRoleIds: z.array(z.string().min(1)).optional(),
+  accessPolicyVersion: z.number().optional(),
+  createdBy: z.string().min(1).optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+}).strict();
 
 export const projectListResponseSchema = z.object({
   items: z.array(projectSchema),
 });
 
-export const projectDetailSchema = z.object({
-  id: z.string().min(1),
-  key: z.string().min(1),
-  name: z.string().min(1),
-  clientId: z.string().min(1),
-  status: z.string().min(1),
+export const projectDetailSchema = projectSchema.extend({
   accessRoleIds: z.array(z.string().min(1)),
+  accessPolicyVersion: z.number(),
 });
+
+export const projectReadinessSchema = z.object({
+  level: projectReadinessLevelSchema,
+  nextLevel: projectReadinessLevelSchema.nullable(),
+  blockingReasons: z.array(
+    z.object({
+      code: z.string().min(1),
+      message: z.string().min(1),
+    }).strict(),
+  ),
+}).strict();
 
 export const projectDocumentationChecklistItemSchema = z.object({
   id: z.string().min(1),
@@ -117,6 +160,13 @@ export const projectDocumentationChecklistItemSchema = z.object({
   required: z.boolean(),
   completed: z.boolean(),
 });
+
+export const documentationStatusSchema = z.enum([
+  "DRAFT",
+  "IN_REVIEW",
+  "APPROVED",
+  "SUPERSEDED",
+]);
 
 export const projectDocumentationSchema = z.object({
   id: z.string().min(1).optional(),
@@ -127,7 +177,7 @@ export const projectDocumentationSchema = z.object({
   summary: z.string().optional(),
   bodyMarkdown: z.string().optional(),
   pageType: z.string().optional(),
-  status: z.string().min(1),
+  status: documentationStatusSchema,
   version: z.number().int().min(1),
   sortOrder: z.number().int().min(0).optional(),
   checklist: z.array(projectDocumentationChecklistItemSchema),
@@ -137,12 +187,23 @@ export const projectDocumentationSchema = z.object({
   updatedAt: z.string().min(1),
 });
 
+export const projectDocumentationUpdatePayloadSchema = projectDocumentationSchema
+  .omit({
+    id: true,
+    projectId: true,
+    createdBy: true,
+    updatedBy: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .partial();
+
 export const projectRoadmapItemSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   startDate: z.string().min(1),
   endDate: z.string().min(1),
-  status: z.string().min(1),
+  status: z.enum(["PLANNED", "ACTIVE", "DONE", "BLOCKED", "CANCELLED"]),
   owners: z.array(z.string().min(1)).optional(),
   dependencies: z.array(z.string().min(1)).optional(),
   deliveryRisk: z.string().optional(),
@@ -152,7 +213,7 @@ export const projectRoadmapSchema = z.object({
   id: z.string().min(1).optional(),
   projectId: z.string().min(1),
   title: z.string().min(1),
-  status: z.string().min(1),
+  status: z.enum(["DRAFT", "PLANNING", "ACTIVE", "REVIEW", "ARCHIVED"]),
   version: z.number().int().min(1),
   horizonMonths: z.number().int().min(1).optional(),
   notes: z.string().optional(),
@@ -161,6 +222,16 @@ export const projectRoadmapSchema = z.object({
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
 });
+
+export const projectRoadmapUpdatePayloadSchema = projectRoadmapSchema
+  .omit({
+    id: true,
+    projectId: true,
+    createdBy: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .partial();
 
 export const missionSummarySchema = z.object({
   id: z.string().min(1),
@@ -350,8 +421,13 @@ export type AuthMeResponse = z.infer<typeof authMeResponseSchema>;
 export type AuthWebSessionResponse = z.infer<typeof authWebSessionResponseSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type ProjectDetail = z.infer<typeof projectDetailSchema>;
+export type ProjectKind = z.infer<typeof projectKindSchema>;
+export type ProjectReadiness = z.infer<typeof projectReadinessSchema>;
 export type ProjectDocumentation = z.infer<typeof projectDocumentationSchema>;
+export type ProjectDocumentationChecklistItem = z.infer<typeof projectDocumentationChecklistItemSchema>;
+export type ProjectDocumentationUpdatePayload = z.infer<typeof projectDocumentationUpdatePayloadSchema>;
 export type ProjectRoadmap = z.infer<typeof projectRoadmapSchema>;
+export type ProjectRoadmapUpdatePayload = z.infer<typeof projectRoadmapUpdatePayloadSchema>;
 export type AccessPermissionListResponse = z.infer<typeof accessPermissionListResponseSchema>;
 export type AccessPermission = z.infer<typeof accessPermissionSchema>;
 export type AccessRoleListResponse = z.infer<typeof accessRoleListResponseSchema>;

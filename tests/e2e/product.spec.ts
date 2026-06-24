@@ -88,6 +88,7 @@ test("explora documentacion y roadmap de proyecto como placeholders controlados"
   await expect(page.getByText("Resumen base del documento operativo del proyecto.")).toBeVisible();
   await page.getByRole("button", { name: "Volver al proyecto" }).click();
 
+  await expect(page).toHaveURL("/projects/project-1");
   await expect(page.getByRole("heading", { name: "Navegacion del proyecto" })).toBeVisible();
   await page.getByRole("link", { name: "Roadmap" }).click();
   await expect(page.getByRole("heading", { name: /Roadmap · ATLAS-001/ })).toBeVisible();
@@ -228,7 +229,7 @@ async function installProductFetchMock(
 
     if (path.endsWith("/api/v1/clients") || path.endsWith("/api/v1/projects") || path === "/api/v1/missions" || path.endsWith("/api/v1/media-batches") || path.endsWith("/api/v1/deliverables") || path.endsWith("/api/v1/invoice-requests")) {
       if (path.endsWith("/api/v1/projects")) {
-        const projectItemsByScenario: Record<string, Array<{ id: string; key: string; name: string; clientId: string; status: string }>> = {
+        const projectItemsByScenario: Record<string, Array<{ id: string; key: string; name: string; clientId: string; status: string; projectKind: "CLIENT"; health: "ON_TRACK" }>> = {
           project: [
             {
               id: "project-1",
@@ -236,6 +237,8 @@ async function installProductFetchMock(
               name: "Proyecto Atlas",
               clientId: "client-1",
               status: "ACTIVE",
+              projectKind: "CLIENT",
+              health: "ON_TRACK",
             },
           ],
           "project-denied": [
@@ -245,6 +248,8 @@ async function installProductFetchMock(
               name: "Proyecto Atlas",
               clientId: "client-1",
               status: "ACTIVE",
+              projectKind: "CLIENT",
+              health: "ON_TRACK",
             },
           ],
         };
@@ -276,11 +281,33 @@ async function installProductFetchMock(
         contentType: "application/json",
         body: JSON.stringify({
           id: "project-1",
+          organizationId: "org-1",
+          projectKind: "CLIENT",
           key: "ATLAS-001",
           name: "Proyecto Atlas",
           clientId: "client-1",
           status: "ACTIVE",
+          health: "ON_TRACK",
           accessRoleIds: ["role-1", "role-2"],
+          accessPolicyVersion: 1,
+        }),
+      });
+      return;
+    }
+
+    if (path.endsWith("/api/v1/projects/project-1/readiness")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          level: "DOCUMENTING",
+          nextLevel: "DOCUMENTED",
+          blockingReasons: [
+            {
+              code: "REQUIRED_DOCUMENTATION_APPROVAL_REQUIRED",
+              message: "Faltan paginas documentales obligatorias aprobadas",
+            },
+          ],
         }),
       });
       return;
@@ -348,7 +375,6 @@ async function installProductFetchMock(
         }),
       });
       return;
-    
     }
 
     if (path.endsWith("/api/v1/missions/mission-1")) {

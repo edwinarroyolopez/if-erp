@@ -11,15 +11,19 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test tests/e2e/design-system.spec.ts",
-    "test:visual": "npm run build && playwright test tests/visual/design-system.visual.spec.ts"
+    "test:visual": "npm run build && playwright test tests/visual/design-system.visual.spec.ts",
+    "test:e2e:product": "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:3200 npm run build && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:3200 playwright test tests/e2e/product.spec.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@tanstack/react-query": "^5.101.1",
     "next": "16.2.9",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-type InflightIconName =
+export type InflightIconName =
   | "grid"
   | "test"
   | "project"

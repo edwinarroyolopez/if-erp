@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AppProviders } from "@/app/providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,9 +23,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`} data-theme="dark" suppressHydrationWarning>
-      <body>{children}</body>
+    <html
+      lang="es"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      data-theme="dark"
+      data-api-base-url={apiBaseUrl}
+      suppressHydrationWarning
+    >
+      <body>
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }

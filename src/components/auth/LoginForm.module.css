@@ -1,0 +1,53 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--ds-brand) 12%, transparent), transparent 28%),
+    linear-gradient(180deg, var(--ds-bg), var(--ds-surface-2));
+}
+
+.card {
+  width: min(100%, 460px);
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.copy h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.8rem, 2vw, 2.2rem);
+}
+
+.copy p {
+  margin: 0;
+  color: var(--ds-muted);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.passwordRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 520px) {
+  .passwordRow {
+    grid-template-columns: 1fr;
+  }
+}

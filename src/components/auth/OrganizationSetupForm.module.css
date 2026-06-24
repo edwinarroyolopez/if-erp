@@ -1,0 +1,30 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--ds-bg);
+}
+
+.card {
+  width: min(100%, 520px);
+}
+
+.body {
+  display: grid;
+  gap: 18px;
+}
+
+.copy h1 {
+  margin: 0 0 6px;
+}
+
+.copy p {
+  margin: 0;
+  color: var(--ds-muted);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}

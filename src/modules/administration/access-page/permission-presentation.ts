@@ -127,6 +127,42 @@ const knownPermissionPresentationByKey: Record<string, Pick<PermissionPresentati
     label: "Completar misiones",
     description: "Permite marcar una mision como completada.",
   },
+  "flight.request.create": {
+    label: "Crear solicitudes de vuelo",
+    description: "Permite crear solicitudes de vuelo sobre Mission.",
+  },
+  "flight.request.assign": {
+    label: "Asignar pilotos",
+    description: "Permite asignar o reasignar pilotos a una solicitud.",
+  },
+  "flight.request.read": {
+    label: "Ver solicitudes de vuelo",
+    description: "Permite consultar solicitudes de vuelo y su estado operativo.",
+  },
+  "flight.request.start": {
+    label: "Responder e iniciar vuelo",
+    description: "Permite al piloto asignado aceptar, rechazar o iniciar la solicitud.",
+  },
+  "flight.request.complete": {
+    label: "Completar/fallar vuelo",
+    description: "Permite al piloto asignado completar o fallar el vuelo.",
+  },
+  "flight.request.cancel": {
+    label: "Cancelar solicitud de vuelo",
+    description: "Permite cancelar antes de que el vuelo este en progreso.",
+  },
+  "flight.media.upload": {
+    label: "Subir media de vuelo",
+    description: "Permite al piloto subir fotos y videos del vuelo.",
+  },
+  "flight.media.read": {
+    label: "Ver media de vuelo",
+    description: "Permite ver fotos y videos asociados a la mision.",
+  },
+  "flight.observation.write": {
+    label: "Escribir observaciones de vuelo",
+    description: "Permite registrar observaciones y cerrar la revision.",
+  },
   "image.media_batch.read": {
     label: "Ver lotes de media",
     description: "Permite consultar lotes de carga de imagen.",

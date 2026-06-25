@@ -28,7 +28,7 @@ export function DashboardPage() {
   const quickLinks = [
     { href: "/clients", label: "Clientes", enabled: capabilitiesQuery.data?.moduleCapabilities.includes("crm.client.read") },
     { href: "/projects", label: "Proyectos", enabled: capabilitiesQuery.data?.moduleCapabilities.includes("projects.project.read") },
-    { href: "/missions", label: "Misiones", enabled: capabilitiesQuery.data?.moduleCapabilities.includes("flight.mission.read") },
+    { href: "/missions", label: "Misiones", enabled: capabilitiesQuery.data?.moduleCapabilities.includes("flight.request.read") },
     { href: "/media-batches", label: "Media batches", enabled: capabilitiesQuery.data?.moduleCapabilities.includes("image.media_batch.read") },
   ].filter((item) => item.enabled);
 

@@ -77,6 +77,11 @@ export const missionKeys = {
     [...missionKeys.all, "detail", missionId] as const,
 };
 
+export const notificationKeys = {
+  all: ["notifications"] as const,
+  list: (organizationId: string) => [...notificationKeys.all, organizationId] as const,
+};
+
 export const mediaBatchKeys = {
   all: ["media-batches"] as const,
   list: (organizationId: string, filters: QueryFilters = {}) =>

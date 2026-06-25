@@ -48,7 +48,7 @@ export const navigationRegistry: NavigationGroup[] = [
         label: "Misiones",
         href: "/missions",
         icon: "flight",
-        requiredPermission: "flight.mission.read",
+        requiredPermission: "flight.request.read",
         implemented: true,
       },
       {

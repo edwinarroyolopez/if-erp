@@ -867,33 +867,115 @@ export const projectTeamResponseSchema = z
   })
   .strict();
 
+export const missionStatusSchema = z.enum([
+  "DRAFT",
+  "PLANNED",
+  "READY",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLED",
+  "FAILED",
+]);
+export const missionAssignmentStatusSchema = z.enum(["UNASSIGNED", "ASSIGNED", "ACCEPTED", "REJECTED"]);
+export const missionReviewStatusSchema = z.enum(["NOT_READY", "PENDING_REVIEW", "REVIEWED_CLOSED"]);
+export const missionPrioritySchema = z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]);
+
+export const missionMediaAssetSchema = z.object({
+  id: z.string().min(1),
+  missionId: z.string().min(1),
+  cloudinaryPublicId: z.string().min(1),
+  secureUrl: z.string().min(1),
+  resourceType: z.enum(["image", "video"]),
+  originalFilename: z.string().optional(),
+  uploadedBy: z.string().min(1),
+  uploadedAt: z.string().min(1),
+  lockedAt: z.string().optional(),
+});
+
+const scheduledWindowSchema = z.object({
+  startsAt: z.string().min(1).optional(),
+  endsAt: z.string().optional(),
+});
+
+const assignedPilotSchema = z.object({
+  id: z.string().min(1),
+  displayName: z.string().min(1),
+});
+
 export const missionSummarySchema = z.object({
   id: z.string().min(1),
   organizationId: z.string().min(1),
   projectId: z.string().min(1),
   key: z.string().min(1),
   name: z.string().min(1),
-  status: z.string().min(1),
+  status: missionStatusSchema,
+  reviewStatus: missionReviewStatusSchema,
+  assignmentStatus: missionAssignmentStatusSchema,
+  priority: missionPrioritySchema,
+  scheduledWindow: scheduledWindowSchema.optional(),
+  assignedPilotId: z.string().nullable().optional(),
+  assignedPilot: assignedPilotSchema.nullable().optional(),
 });
 
 export const missionListResponseSchema = z.object({
   items: z.array(missionSummarySchema),
 });
 
-export const missionDetailResponseSchema = z.object({
-  id: z.string().min(1),
-  key: z.string().min(1),
-  name: z.string().min(1),
-  projectId: z.string().min(1),
-  status: z.string().min(1),
+export const missionDetailResponseSchema = missionSummarySchema.extend({
+  buildingName: z.string().optional(),
+  address: z.string().optional(),
+  coordinates: z.object({ lat: z.number(), lng: z.number() }).optional(),
+  customerServiceObservations: z.string().optional(),
+  assignedAt: z.string().optional(),
+  assignedBy: z.string().optional(),
+  pilotAcceptedAt: z.string().optional(),
+  pilotRejectedAt: z.string().optional(),
+  pilotRejectionObservations: z.string().optional(),
+  startedAt: z.string().optional(),
+  pilotCompletedAt: z.string().optional(),
+  pilotObservations: z.string().optional(),
+  reviewedClosedAt: z.string().optional(),
+  reviewedClosedBy: z.string().optional(),
+  reviewObservations: z.string().optional(),
+  cancelledAt: z.string().optional(),
+  failureObservations: z.string().optional(),
+  media: z.array(missionMediaAssetSchema),
+  eventId: z.string().optional(),
 });
 
 export const missionCompleteResponseSchema = z.object({
   missionId: z.string().min(1),
-  status: z.string().min(1),
+  status: missionStatusSchema,
+  assignmentStatus: missionAssignmentStatusSchema.optional(),
+  reviewStatus: missionReviewStatusSchema.optional(),
   eventId: z.string().optional(),
   alreadyCompleted: z.boolean().optional(),
 });
+
+export const missionCommandResponseSchema = missionCompleteResponseSchema;
+export const missionMediaUploadResponseSchema = missionMediaAssetSchema.extend({
+  eventId: z.string().optional(),
+});
+
+export const notificationSchema = z.object({
+  id: z.string().min(1),
+  organizationId: z.string().min(1),
+  userId: z.string().min(1),
+  type: z.string().min(1),
+  title: z.string().min(1),
+  body: z.string().min(1),
+  resourceType: z.string().min(1),
+  resourceId: z.string().min(1),
+  eventId: z.string().min(1),
+  readAt: z.string().optional(),
+  createdAt: z.string().min(1),
+});
+
+export const notificationListResponseSchema = z.object({
+  items: z.array(notificationSchema),
+});
+
+export const markAllNotificationsReadResponseSchema = z.object({ ok: z.boolean() });
 
 export const mediaBatchSchema = z.object({
   id: z.string().min(1),

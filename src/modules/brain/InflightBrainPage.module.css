@@ -1,0 +1,207 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+
+.heroCard {
+  background:
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--ds-brand) 22%, transparent), transparent 34%),
+    radial-gradient(circle at 86% 14%, color-mix(in srgb, #a78bfa 18%, transparent), transparent 32%),
+    linear-gradient(135deg, var(--ds-surface-raised), color-mix(in srgb, var(--ds-surface-raised) 82%, var(--ds-brand)));
+}
+
+.heroBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--ds-brand);
+  font-family: var(--ds-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  max-width: 760px;
+  font-size: clamp(1.8rem, 3vw, 3.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.description {
+  margin: 14px 0 0;
+  max-width: 780px;
+  color: var(--ds-muted);
+  line-height: 1.55;
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.metric {
+  min-height: 104px;
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--ds-brand) 18%, var(--ds-border));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ds-surface) 70%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 8%, transparent);
+}
+
+.metric span,
+.graphOverlay span,
+.projectChip {
+  color: var(--ds-muted);
+  font-size: 0.78rem;
+}
+
+.metric span,
+.graphOverlay span {
+  font-family: var(--ds-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metric strong {
+  font-size: clamp(1.45rem, 2vw, 2rem);
+  line-height: 1;
+}
+
+.graphCard {
+  min-width: 0;
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--ds-brand) 14%, transparent), transparent 42%),
+    var(--ds-surface-raised);
+}
+
+.graphBody {
+  padding: 0;
+}
+
+.liveGraphShell {
+  position: relative;
+  min-height: min(68vh, 760px);
+  overflow: hidden;
+  border-radius: var(--ds-radius-card);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.11), transparent 38%),
+    linear-gradient(180deg, rgba(8, 21, 28, 0.74), rgba(3, 10, 14, 0.94));
+}
+
+.liveGraphShell::before,
+.liveGraphShell::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+}
+
+.liveGraphShell::before {
+  inset: 11% 20%;
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  filter: blur(0.2px);
+}
+
+.liveGraphShell::after {
+  width: 44%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  box-shadow: 0 0 80px rgba(34, 211, 238, 0.1);
+}
+
+.liveGraph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.graphOverlay {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  pointer-events: none;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 10, 14, 0.58);
+  backdrop-filter: blur(14px);
+}
+
+.graphOverlay strong {
+  font-size: 0.92rem;
+}
+
+.projectRail {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 22px;
+  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.projectChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 999px;
+  background: rgba(3, 10, 14, 0.5);
+  backdrop-filter: blur(12px);
+}
+
+.projectChip span {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  box-shadow: 0 0 12px currentColor;
+}
+
+@media (max-width: 1180px) {
+  .heroBody {
+    grid-template-columns: 1fr;
+  }
+
+  .metricsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .metricsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .liveGraphShell {
+    min-height: 540px;
+  }
+
+  .graphOverlay,
+  .projectRail {
+    left: 14px;
+    right: 14px;
+  }
+}

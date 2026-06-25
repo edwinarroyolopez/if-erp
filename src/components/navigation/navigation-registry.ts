@@ -139,6 +139,19 @@ export const navigationRegistry: NavigationGroup[] = [
       },
     ],
   },
+  {
+    id: "intelligence",
+    label: "Inteligencia",
+    items: [
+      {
+        id: "inflightos-brain",
+        label: "InflightOS - Brain",
+        href: "/brain",
+        icon: "ai",
+        implemented: true,
+      },
+    ],
+  },
 ];
 
 export function getVisibleNavigationGroups(capabilities: string[]) {

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "inflight.project.documentation.v1",
+  "generationStatus": "READY",
+  "promptMetadata": {
+    "promptPurpose": "PROJECT_DOCUMENTATION_INTERVIEW",
+    "promptTemplateVersion": "project-documentation-interview-v1",
+    "contractVersion": "inflight.project.documentation.v1"
+  },
+  "projectIdentity": {
+    "projectName": "Proyecto Atlas",
+    "projectKey": "atlas-001"
+  },
+  "pages": [
+    {
+      "clientReference": "empty-body",
+      "title": "Body vacio",
+      "slug": "body-vacio",
+      "pageType": "OVERVIEW",
+      "summary": "Resumen valido para body vacio.",
+      "bodyMarkdown": "",
+      "status": "DRAFT",
+      "checklist": [],
+      "facts": [],
+      "assumptions": [],
+      "decisions": [],
+      "risks": [],
+      "openQuestions": [],
+      "sourceReferences": [{ "referenceType": "INITIAL_DESCRIPTION", "referenceKey": "project-description" }]
+    }
+  ],
+  "facts": [],
+  "assumptions": [],
+  "decisions": [],
+  "risks": [],
+  "openQuestions": []
+}

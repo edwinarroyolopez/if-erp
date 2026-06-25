@@ -1,0 +1,375 @@
+.shell {
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.header h1,
+.header p,
+.panelTitle,
+.panelDescription,
+.editorHeader h2,
+.traceabilitySection h3 {
+  margin: 0;
+}
+
+.kicker {
+  color: var(--ds-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workspace {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(
+      240px,
+      320px
+    );
+}
+
+.indexPanel,
+.editorPanel,
+.inspectorPanel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panelHeaderRow,
+.editorHeader,
+.actionRow,
+.headerBadges,
+.pageButtonBadges,
+.reorderControls {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.panelHeaderRow,
+.editorHeader {
+  justify-content: space-between;
+}
+
+.panelTitle {
+  font-size: 1rem;
+}
+
+.panelDescription,
+.emptyIndex,
+.emptyEditor,
+.pageButtonMeta,
+.traceabilitySection p {
+  color: var(--ds-text-muted);
+  font-size: 0.9rem;
+}
+
+.pageList {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pageListItem {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+}
+
+.pageButton {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  text-align: left;
+}
+
+.pageButton[aria-current="page"] .pageButtonTitle {
+  color: var(--ds-primary);
+}
+
+.pageButtonTitle {
+  font-weight: 700;
+}
+
+.reorderControls {
+  justify-content: flex-start;
+}
+
+.editorPanel {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.actionRow {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.form,
+.traceabilityInputs,
+.metaGrid,
+.traceabilitySection {
+  display: grid;
+  gap: 12px;
+}
+
+.form label,
+.traceabilityInputs label {
+  color: var(--ds-text-muted);
+  display: grid;
+  font-size: 0.85rem;
+  font-weight: 700;
+  gap: 6px;
+}
+
+.form input,
+.form select,
+.form textarea,
+.traceabilityInputs textarea {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  color: var(--ds-text);
+  font: inherit;
+  padding: 10px 12px;
+}
+
+.form textarea,
+.traceabilityInputs textarea {
+  resize: vertical;
+}
+
+.form input:disabled,
+.form select:disabled,
+.form textarea:disabled,
+.traceabilityInputs textarea:disabled {
+  opacity: 0.72;
+}
+
+.traceabilityInputs {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.metaGrid {
+  grid-template-columns: minmax(90px, auto) 1fr;
+}
+
+.metaGrid dt {
+  color: var(--ds-text-muted);
+  font-weight: 700;
+}
+
+.metaGrid dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.traceabilityLink {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  display: inline-flex;
+  margin: 0 6px 6px 0;
+  padding: 5px 9px;
+}
+
+.importFlow,
+.promptPanel,
+.importPanel,
+.previewPanel,
+.snapshotPanel,
+.issueList,
+.warningList {
+  display: grid;
+  gap: 12px;
+}
+
+.importActions,
+.versionGrid {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inlineNote {
+  color: var(--ds-text-muted);
+  font-size: 0.85rem;
+}
+
+.promptPanel,
+.importPanel,
+.previewPanel {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.versionGrid span {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  color: var(--ds-text-muted);
+  font-size: 0.83rem;
+  padding: 6px 10px;
+}
+
+.instructionsList {
+  color: var(--ds-text-muted);
+  margin: 0;
+  padding-left: 20px;
+}
+
+.importLabel {
+  color: var(--ds-text-muted);
+  display: grid;
+  font-size: 0.85rem;
+  font-weight: 700;
+  gap: 6px;
+}
+
+.importLabel textarea {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  color: var(--ds-text);
+  font: inherit;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.issueList,
+.warningList {
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.issueList {
+  background: color-mix(in srgb, var(--ds-danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-danger) 35%, var(--ds-border));
+}
+
+.warningList {
+  background: color-mix(in srgb, var(--ds-warning) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-warning) 35%, var(--ds-border));
+}
+
+.issueList ul,
+.warningList ul,
+.previewPages {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.issueList code,
+.warningList code,
+.previewPages code {
+  background: var(--ds-surface);
+  border-radius: 6px;
+  padding: 2px 5px;
+}
+
+.previewPages li {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+}
+
+.previewPages span {
+  color: var(--ds-text-muted);
+  font-size: 0.86rem;
+}
+
+.snapshotGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+}
+
+.snapshotList {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.snapshotList button {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.snapshotList button[aria-current="page"] {
+  border-color: var(--ds-primary);
+}
+
+.snapshotList span {
+  color: var(--ds-text-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  }
+
+  .inspectorPanel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .header,
+  .editorHeader {
+    display: grid;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .snapshotGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .actionRow {
+    justify-content: stretch;
+  }
+}

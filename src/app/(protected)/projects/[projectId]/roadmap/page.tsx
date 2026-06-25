@@ -1,4 +1,4 @@
-import { ProjectSurfacePlaceholderPage } from "@/modules/projects/ProjectSurfacePlaceholderPage";
+import { ProjectRoadmapPage } from "@/modules/projects/roadmap/ProjectRoadmapPage";
 
 export default async function Page({
   params,
@@ -7,5 +7,5 @@ export default async function Page({
 }) {
   const { projectId } = await params;
 
-  return <ProjectSurfacePlaceholderPage projectId={projectId} surface="roadmap" />;
+  return <ProjectRoadmapPage projectId={projectId} />;
 }

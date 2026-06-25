@@ -15,6 +15,7 @@ import { PermissionDeniedState } from "@/components/permissions/PermissionDenied
 import { List, ListItemContent, ListItemDescription, ListItemMeta, ListItemTitle, ListRow } from "@/components/lists/list/List";
 import { FormModal } from "@/components/ui/modal";
 import { getStatusTone } from "@/lib/domain/status-tone";
+import { buildSlugKeyFromName, normalizeSlugKey } from "@/lib/domain/slug-key";
 import { getReasonCodeCopy, getReasonCodeRequestId } from "@/lib/errors/reason-code-copy";
 import { useAuthMe } from "@/modules/auth/auth.hooks";
 import { useClients } from "@/modules/clients/clients.hooks";
@@ -32,6 +33,7 @@ export function ProjectsPage() {
   const [projectKind, setProjectKind] = useState<ProjectKind>("CLIENT");
   const [clientId, setClientId] = useState("");
   const [key, setKey] = useState("");
+  const [isKeyManual, setIsKeyManual] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [objective, setObjective] = useState("");
@@ -40,7 +42,7 @@ export function ProjectsPage() {
   const projects = projectsQuery.data?.items ?? [];
   const canCreateProject = Boolean(
     organizationId &&
-      key.trim() &&
+      buildSlugKeyFromName(name).trim() &&
       name.trim() &&
       (projectKind === "INTERNAL" || clientId),
   );
@@ -124,10 +126,11 @@ export function ProjectsPage() {
                      {
                        onSuccess: () => {
                          setCreateOpen(false);
-                         setProjectKind("CLIENT");
-                         setClientId("");
-                         setKey("");
-                         setName("");
+                          setProjectKind("CLIENT");
+                          setClientId("");
+                          setKey("");
+                          setIsKeyManual(false);
+                          setName("");
                          setDescription("");
                          setObjective("");
                          setStartDate("");
@@ -174,10 +177,47 @@ export function ProjectsPage() {
               </SelectField>
             </FormField>
             <FormField label="Nombre" required>
-              <TextInput onChange={(event) => setName(event.target.value)} ref={nameRef} value={name} />
+              <TextInput
+                onChange={(event) => {
+                  const nextName = event.target.value;
+                  setName(nextName);
+                  if (!isKeyManual) {
+                    setKey(buildSlugKeyFromName(nextName));
+                  }
+                }}
+                ref={nameRef}
+                value={name}
+              />
             </FormField>
-            <FormField label="Key" required>
-              <TextInput onChange={(event) => setKey(event.target.value)} value={key} />
+            <FormField
+              description={
+                isKeyManual
+                  ? "Personalizada por el usuario. El backend la normaliza y valida contra duplicados."
+                  : "Generada desde el nombre con la regla InflightOS."
+              }
+              label="Key"
+              readOnly={!isKeyManual}
+              required
+            >
+              <div style={{ display: "grid", gap: "8px", gridTemplateColumns: "minmax(0, 1fr) auto" }}>
+                <TextInput
+                  onChange={(event) => setKey(normalizeSlugKey(event.target.value))}
+                  readOnly={!isKeyManual}
+                  value={key}
+                />
+                <Button
+                  onClick={() => {
+                    setIsKeyManual((current) => !current);
+                    if (isKeyManual) {
+                      setKey(buildSlugKeyFromName(name));
+                    }
+                  }}
+                  type="button"
+                  variant="secondary"
+                >
+                  {isKeyManual ? "Usar generada" : "Editar"}
+                </Button>
+              </div>
             </FormField>
             <FormField label="Descripcion">
               <TextareaField onChange={(event) => setDescription(event.target.value)} rows={3} value={description} />

@@ -185,7 +185,7 @@ test("crea un proyecto tras refresh automatico y lo mantiene tras reload", async
     select.dispatchEvent(new Event("change", { bubbles: true }));
   }, clientBody.id as string);
   await page.getByLabel("Nombre").fill(`Project ${seed}`);
-  await page.getByLabel("Key").fill(`project-${seed}`);
+  await expect(page.getByLabel("Key")).toHaveValue(`project-${seed}`);
   await page.getByRole("button", { name: "Crear proyecto" }).click();
 
   await expect(page.getByRole("link", { name: `Project ${seed}` })).toBeVisible({ timeout: 15000 });
@@ -198,7 +198,7 @@ test("crea un proyecto tras refresh automatico y lo mantiene tras reload", async
   await expect(page).toHaveURL(/\/projects\//);
   await page.reload();
   await expect(page).toHaveURL(/\/projects\//);
-  await expect(page.getByText(`PROJECT-${seed.toUpperCase()} · Project ${seed}`)).toBeVisible();
+  await expect(page.getByText(`project-${seed} · Project ${seed}`)).toBeVisible();
 
   const refreshedLoginResponse = await request.post(`${BACKEND_ORIGIN}/auth/native/login`, {
     data: {
@@ -217,6 +217,6 @@ test("crea un proyecto tras refresh automatico y lo mantiene tras reload", async
   expect(projectsResponse.ok()).toBeTruthy();
   const projectsBody = await projectsResponse.json();
   expect(
-    projectsBody.items.filter((project: { key: string }) => project.key === `PROJECT-${seed.toUpperCase()}`),
+    projectsBody.items.filter((project: { key: string }) => project.key === `project-${seed}`),
   ).toHaveLength(1);
 });

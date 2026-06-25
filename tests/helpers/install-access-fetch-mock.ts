@@ -30,8 +30,8 @@ export async function installAccessFetchMock(
   ];
 
   const projects = [
-    { id: "project-1", organizationId: "org-1", clientId: "client-1", key: "TORRE_NORTE", name: "Torre Norte", status: "ACTIVE" },
-    { id: "project-2", organizationId: "org-1", clientId: "client-1", key: "HANGAR_SUR", name: "Hangar Sur", status: "ACTIVE" },
+    { id: "project-1", organizationId: "org-1", projectKind: "CLIENT", clientId: "client-1", key: "TORRE_NORTE", name: "Torre Norte", status: "ACTIVE", health: "ON_TRACK" },
+    { id: "project-2", organizationId: "org-1", projectKind: "CLIENT", clientId: "client-1", key: "HANGAR_SUR", name: "Hangar Sur", status: "ACTIVE", health: "ON_TRACK" },
   ];
 
   const users = [

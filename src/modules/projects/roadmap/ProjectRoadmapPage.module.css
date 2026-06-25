@@ -1,0 +1,73 @@
+.shell,
+.importGrid {
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  align-items: start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.header p {
+  color: var(--ds-text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.header span,
+.importGrid label {
+  color: var(--ds-text-muted);
+}
+
+.importGrid label {
+  display: grid;
+  font-weight: 700;
+  gap: 6px;
+}
+
+.importGrid select,
+.importGrid textarea {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  color: var(--ds-text);
+  font: inherit;
+  padding: 10px 12px;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.issues,
+.preview {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.issues code {
+  background: var(--ds-surface);
+  border-radius: 6px;
+  padding: 2px 5px;
+}
+
+@media (max-width: 760px) {
+  .header {
+    display: grid;
+  }
+}

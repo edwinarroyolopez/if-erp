@@ -1,0 +1,131 @@
+.shell {
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  align-items: flex-start;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(20, 184, 166, 0.08));
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.header p,
+.header h1,
+.header span {
+  margin: 0;
+}
+
+.header h1 {
+  margin-top: 4px;
+}
+
+.header span {
+  color: var(--ds-text-muted);
+  display: block;
+  margin-top: 6px;
+}
+
+.grid {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+}
+
+.form,
+.inlineForm,
+.list,
+.readiness {
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  color: var(--ds-text-muted);
+  display: grid;
+  font-size: 0.88rem;
+  gap: 6px;
+}
+
+.field input,
+.field select {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  color: var(--ds-text);
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.memberCard {
+  border: 1px solid var(--ds-border);
+  border-radius: 16px;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.memberCard[data-status="INACTIVE"] {
+  opacity: 0.72;
+}
+
+.memberHeader,
+.memberFacts,
+.actions,
+.readinessTopline,
+.signals {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.memberHeader {
+  justify-content: space-between;
+}
+
+.memberHeader h2,
+.memberHeader p {
+  margin: 0;
+}
+
+.memberHeader p,
+.memberFacts,
+.emptyState p,
+.emptyState span {
+  color: var(--ds-text-muted);
+}
+
+.inlineForm {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.actions {
+  align-self: end;
+}
+
+.emptyState {
+  background: var(--ds-surface-muted);
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+}
+
+.emptyState h2,
+.emptyState p {
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .header,
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

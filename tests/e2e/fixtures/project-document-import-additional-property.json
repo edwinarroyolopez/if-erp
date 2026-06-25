@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "inflight.project.documentation.v1",
+  "generationStatus": "READY",
+  "promptMetadata": {
+    "promptPurpose": "PROJECT_DOCUMENTATION_INTERVIEW",
+    "promptTemplateVersion": "project-documentation-interview-v1",
+    "contractVersion": "inflight.project.documentation.v1"
+  },
+  "projectIdentity": {
+    "projectName": "Proyecto Atlas",
+    "projectKey": "atlas-001"
+  },
+  "pages": [],
+  "facts": [],
+  "assumptions": [],
+  "decisions": [],
+  "risks": [],
+  "openQuestions": [],
+  "unexpected": true
+}

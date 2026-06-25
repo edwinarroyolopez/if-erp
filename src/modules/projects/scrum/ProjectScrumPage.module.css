@@ -1,0 +1,155 @@
+.shell {
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  align-items: start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.header p,
+.header h1,
+.header span {
+  margin: 0;
+}
+
+.header p {
+  color: var(--ds-text-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+.header span {
+  color: var(--ds-text-muted);
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  color: var(--ds-text);
+  padding: 10px 12px;
+}
+
+.readyItem {
+  align-items: start;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: auto 1fr;
+  padding: 10px;
+}
+
+.readyItem strong,
+.readyItem span {
+  display: block;
+}
+
+.readyItem span,
+.muted {
+  color: var(--ds-text-muted);
+  font-size: 0.9rem;
+}
+
+.sprintList {
+  display: grid;
+  gap: 8px;
+}
+
+.sprintButton {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  color: var(--ds-text);
+  cursor: pointer;
+  padding: 10px;
+  text-align: left;
+}
+
+.sprintButtonActive {
+  border-color: var(--ds-primary);
+}
+
+.board {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(5, minmax(180px, 1fr));
+  overflow-x: auto;
+}
+
+.column {
+  background: color-mix(in srgb, var(--ds-surface) 82%, transparent);
+  border: 1px solid var(--ds-border);
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  min-height: 220px;
+  padding: 12px;
+}
+
+.column h3 {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.card {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+
+.card strong,
+.card p {
+  margin: 0;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.status {
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  color: var(--ds-text-muted);
+  display: inline-flex;
+  font-size: 0.75rem;
+  padding: 3px 8px;
+}
+
+@media (max-width: 920px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

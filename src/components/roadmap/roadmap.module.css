@@ -1,0 +1,187 @@
+.dynamicRoadmap,
+.emptyRoadmap {
+  background:
+    radial-gradient(
+      circle at 20% 0,
+      color-mix(in srgb, var(--ds-primary) 16%, transparent),
+      transparent 32rem
+    ),
+    var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 24px;
+  display: grid;
+  gap: 16px;
+  overflow: hidden;
+  padding: 18px;
+}
+
+.emptyRoadmap {
+  min-height: 240px;
+  place-items: center;
+  text-align: center;
+}
+
+.emptyRoadmap p,
+.roadmapHeader p,
+.stationBody p {
+  color: var(--ds-text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.emptyRoadmap h2,
+.roadmapHeader h2,
+.stationBody h3 {
+  margin: 0;
+}
+
+.roadmapHeader {
+  align-items: start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.roadmapHeader span,
+.stationBody span,
+.roadmapCard span,
+.emptyRoadmap span {
+  color: var(--ds-text-muted);
+}
+
+.densityToggle,
+.legend {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.densityToggle button,
+.legend span {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  color: var(--ds-text);
+  padding: 7px 11px;
+}
+
+.densityToggle button[aria-pressed="true"] {
+  border-color: var(--ds-primary);
+  color: var(--ds-primary);
+}
+
+.canvas {
+  min-height: 420px;
+  position: relative;
+}
+
+.connectorLayer {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  z-index: 0;
+}
+
+.connectorLayer path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ds-primary) 38%, var(--ds-border));
+  stroke-dasharray: 10 10;
+  stroke-linecap: round;
+  stroke-width: 1.2;
+}
+
+.stationGrid {
+  display: grid;
+  gap: 26px;
+  position: relative;
+  z-index: 1;
+}
+
+.dense .stationGrid {
+  gap: 18px;
+}
+
+.station {
+  align-content: start;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stationMarker {
+  background: linear-gradient(
+    135deg,
+    var(--ds-primary),
+    color-mix(in srgb, var(--ds-primary) 55%, white)
+  );
+  border-radius: 999px;
+  color: var(--ds-surface);
+  display: grid;
+  font-weight: 900;
+  height: 36px;
+  place-items: center;
+  width: 36px;
+}
+
+.stationBody {
+  background: color-mix(in srgb, var(--ds-surface-raised) 92%, transparent);
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+  display: grid;
+  gap: 8px;
+  min-height: 190px;
+  padding: 14px;
+}
+
+.cardStack {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.roadmapCard {
+  background: var(--ds-surface);
+  border: 1px solid color-mix(in srgb, var(--ds-primary) 18%, var(--ds-border));
+  border-radius: 14px;
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stationBody,
+  .roadmapCard {
+    transition:
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .stationBody:hover,
+  .roadmapCard:hover {
+    border-color: color-mix(in srgb, var(--ds-primary) 48%, var(--ds-border));
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 980px) {
+  .stationGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .roadmapHeader {
+    display: grid;
+  }
+
+  .stationGrid {
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "inflight.project.documentation.v1",
+  "generationStatus": "READY",
+  "promptMetadata": {
+    "promptPurpose": "PROJECT_DOCUMENTATION_INTERVIEW",
+    "promptTemplateVersion": "project-documentation-interview-v1",
+    "contractVersion": "inflight.project.documentation.v1",
+    "promptChecksum": "fixture-checksum",
+    "generatedAt": "2026-06-24T00:00:00.000Z"
+  },
+  "projectIdentity": {
+    "projectName": "Proyecto Atlas",
+    "projectKey": "atlas-001"
+  },
+  "pages": [
+    {
+      "clientReference": "overview-page",
+      "title": "Vision documental importada",
+      "slug": "vision-documental-importada",
+      "pageType": "OVERVIEW",
+      "summary": "Resumen suficiente de la documentacion importada.",
+      "bodyMarkdown": "# Vision documental\nContenido importado desde una IA externa sin proveedor conectado.",
+      "status": "DRAFT",
+      "sortOrder": 0,
+      "checklist": [
+        {
+          "key": "scope-confirmed",
+          "text": "Alcance inicial confirmado",
+          "required": true,
+          "completed": false,
+          "order": 0,
+          "sourceReferences": [
+            {
+              "referenceType": "INITIAL_DESCRIPTION",
+              "referenceKey": "project-description"
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "key": "fact-external-flow",
+          "statement": "El flujo usa una IA externa fuera de InflightOS.",
+          "sourceReferences": [
+            {
+              "referenceType": "INITIAL_DESCRIPTION",
+              "referenceKey": "project-description"
+            }
+          ]
+        }
+      ],
+      "assumptions": [],
+      "decisions": [],
+      "risks": [],
+      "openQuestions": [],
+      "sourceReferences": [
+        {
+          "referenceType": "INITIAL_DESCRIPTION",
+          "referenceKey": "project-description"
+        }
+      ]
+    }
+  ],
+  "facts": [],
+  "assumptions": [],
+  "decisions": [],
+  "risks": [],
+  "openQuestions": [],
+  "contradictions": []
+}

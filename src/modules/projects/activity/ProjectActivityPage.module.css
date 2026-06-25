@@ -1,0 +1,141 @@
+.shell {
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  align-items: flex-start;
+  background: linear-gradient(135deg, rgba(19, 78, 74, 0.13), rgba(15, 23, 42, 0.04));
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.header p,
+.header h1,
+.header span {
+  margin: 0;
+}
+
+.header h1 {
+  margin-top: 4px;
+}
+
+.header span {
+  color: var(--ds-text-muted);
+  display: block;
+  margin-top: 6px;
+}
+
+.filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.field {
+  color: var(--ds-text-muted);
+  display: grid;
+  font-size: 0.88rem;
+  gap: 6px;
+}
+
+.field input,
+.field select {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  color: var(--ds-text);
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.timeline {
+  display: grid;
+  gap: 12px;
+}
+
+.event {
+  border: 1px solid var(--ds-border);
+  border-radius: 16px;
+  display: grid;
+  gap: 0;
+  grid-template-columns: 8px 1fr;
+  overflow: hidden;
+}
+
+.eventRail {
+  background: linear-gradient(180deg, var(--ds-primary), rgba(20, 184, 166, 0.25));
+}
+
+.eventBody {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.eventTopline,
+.pager,
+.related {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.eventTopline span {
+  color: var(--ds-text-muted);
+  font-size: 0.88rem;
+}
+
+.event h2,
+.event p {
+  margin: 0;
+}
+
+.event p {
+  color: var(--ds-text-muted);
+}
+
+.metaGrid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.metadata {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin: 0;
+}
+
+.metadata div {
+  background: var(--ds-surface-muted);
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.metadata dt {
+  color: var(--ds-text-muted);
+  font-size: 0.78rem;
+}
+
+.metadata dd {
+  margin: 2px 0 0;
+}
+
+.related a,
+.metaGrid a {
+  color: var(--ds-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .header {
+    display: grid;
+  }
+}

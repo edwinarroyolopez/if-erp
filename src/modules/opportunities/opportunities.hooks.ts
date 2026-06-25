@@ -7,7 +7,7 @@ import { fetchOpportunities } from "./opportunities.service";
 export function useOpportunities(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: opportunityKeys.list(organizationId),
-    queryFn: fetchOpportunities,
+    queryFn: ({ signal }) => fetchOpportunities(signal),
     enabled,
   });
 }

@@ -18,7 +18,7 @@ import {
 export function useAuthMe(enabled: boolean) {
   return useQuery({
     queryKey: authKeys.me(),
-    queryFn: fetchAuthMe,
+    queryFn: ({ signal }) => fetchAuthMe(signal),
     enabled,
   });
 }
@@ -26,7 +26,7 @@ export function useAuthMe(enabled: boolean) {
 export function useAuthCapabilities(enabled: boolean) {
   return useQuery({
     queryKey: authKeys.capabilities(),
-    queryFn: fetchAuthCapabilities,
+    queryFn: ({ signal }) => fetchAuthCapabilities(signal),
     enabled,
   });
 }
@@ -34,7 +34,7 @@ export function useAuthCapabilities(enabled: boolean) {
 export function useAuthSessions(enabled: boolean) {
   return useQuery({
     queryKey: authKeys.sessions(),
-    queryFn: fetchAuthSessions,
+    queryFn: ({ signal }) => fetchAuthSessions(signal),
     enabled,
   });
 }

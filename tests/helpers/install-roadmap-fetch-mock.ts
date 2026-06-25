@@ -131,12 +131,23 @@ export async function installRoadmapFetchMock(
     ) {
       expect(request.postDataJSON()).toEqual({
         snapshotId: ROADMAP_SNAPSHOT.id,
+        roadmapDraft: "Roadmap draft 30/90/180/365 para Atlas.",
       });
       await fulfillJson(
         route,
         {
           prompt:
-            "# Project Roadmap Prompt v1\nInflightOS does not call any AI provider.\nProject: Proyecto Atlas",
+            "# Project Roadmap Prompt v1\n" +
+            "InflightOS does not call any AI provider.\n" +
+            "Project: Proyecto Atlas\n" +
+            "Approved source pages:\n" +
+            "## Source page 1: Vision documental\n" +
+            "Reference: pageId=page-1; pageVersion=3; " +
+            "slug=vision-documental; type=OVERVIEW; status=APPROVED\n" +
+            "Content:\n" +
+            "Contexto documental aprobado del proyecto Atlas.\n" +
+            "User roadmap draft:\n" +
+            "Roadmap draft 30/90/180/365 para Atlas.",
           promptTemplateVersion: "project-roadmap-generation-v1",
           contractVersion: "inflight.project.roadmap.v1",
           expectedSchemaVersion: "inflight.project.roadmap.v1",

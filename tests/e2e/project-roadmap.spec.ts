@@ -16,10 +16,22 @@ test("roadmap importa JSON externo, preview no escribe, commit activa y persiste
   ).toBeVisible();
   await expect(page.getByText("Roadmap vacio")).toBeVisible();
 
+  await page
+    .getByLabel("Borrador roadmap opcional")
+    .fill("Roadmap draft 30/90/180/365 para Atlas.");
   await page.getByRole("button", { name: "Generar prompt roadmap" }).click();
   await expect(page.getByText("Prompt roadmap preparado")).toBeVisible();
   await expect(page.getByLabel("Prompt roadmap completo")).toContainText(
     "InflightOS does not call any AI provider",
+  );
+  await expect(page.getByLabel("Prompt roadmap completo")).toContainText(
+    "Approved source pages:",
+  );
+  await expect(page.getByLabel("Prompt roadmap completo")).toContainText(
+    "Contexto documental aprobado del proyecto Atlas.",
+  );
+  await expect(page.getByLabel("Prompt roadmap completo")).toContainText(
+    "Roadmap draft 30/90/180/365 para Atlas.",
   );
 
   await page

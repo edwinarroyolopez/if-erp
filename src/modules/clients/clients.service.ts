@@ -9,10 +9,11 @@ const createClientResponseSchema = z.object({
   status: z.string().min(1),
 });
 
-export function fetchClients() {
+export function fetchClients(signal?: AbortSignal) {
   return apiRequest({
     path: "/clients",
     schema: clientListResponseSchema,
+    signal,
   });
 }
 

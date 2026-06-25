@@ -1,0 +1,145 @@
+.shell {
+  display: grid;
+  gap: 16px;
+}
+
+.header,
+.sectionHeader,
+.mirrorHeader,
+.endpointHeader {
+  align-items: start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.header p,
+.sectionHeader p,
+.mirrorHeader small,
+.endpointHeader small,
+.secureNote {
+  color: var(--ds-text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.header h1,
+.sectionHeader h3,
+.mirrorHeader h3,
+.endpointHeader h4 {
+  margin: 0;
+}
+
+.header span,
+.sectionHeader span,
+.emptyText,
+.mirrorDescription,
+.metadata dt,
+.endpointCard span,
+.blockedCopy {
+  color: var(--ds-text-muted);
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+}
+
+.formGrid,
+.mirrorStack,
+.detailStack,
+.endpointList {
+  display: grid;
+  gap: 12px;
+}
+
+.mirrorCard,
+.endpointCard,
+.blockedPanel {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.mirrorCard {
+  cursor: pointer;
+  display: grid;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.mirrorCard[data-selected="true"] {
+  border-color: var(--ds-info);
+  box-shadow: 0 0 0 1px var(--ds-info);
+}
+
+.mirrorDescription,
+.blockedCopy,
+.emptyText,
+.secureNote {
+  margin: 0;
+}
+
+.metadata {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  margin: 0;
+}
+
+.metadata div,
+.endpointCard {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.metadata dt {
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.metadata dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.endpointCard {
+  display: grid;
+  gap: 8px;
+}
+
+.endpointPath {
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  padding: 4px 6px;
+  word-break: break-word;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header,
+  .sectionHeader,
+  .mirrorHeader,
+  .endpointHeader {
+    display: grid;
+  }
+}

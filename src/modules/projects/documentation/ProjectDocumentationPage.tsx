@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { InlineFeedback } from "@/components/feedback/inline-feedback";
 import { DataPageState } from "@/components/data-page/DataPageState";
 import { PermissionDeniedState } from "@/components/permissions/PermissionDeniedState";
@@ -53,6 +55,43 @@ const pageTypes: ProjectDocumentPageType[] = [
   "NOTES",
 ];
 
+const documentationSections = [
+  {
+    id: "pages",
+    label: "Páginas",
+    description: "Crear, editar y revisar contenido documental.",
+  },
+  {
+    id: "import",
+    label: "Importar con IA",
+    description: "Pegar y validar JSON producido por una IA externa.",
+  },
+  {
+    id: "context",
+    label: "Contexto para roadmap",
+    description: "Congelar documentación aprobada como fuente estable.",
+  },
+] as const;
+
+type DocumentationSection = (typeof documentationSections)[number]["id"];
+
+const pageTypeLabels: Record<ProjectDocumentPageType, string> = {
+  OVERVIEW: "Descripción general",
+  OBJECTIVES: "Objetivos",
+  SCOPE: "Alcance",
+  TECHNOLOGIES: "Tecnologías",
+  REQUIREMENTS: "Requisitos",
+  ARCHITECTURE: "Arquitectura",
+  TEAM: "Equipo",
+  DEPENDENCIES: "Dependencias",
+  DELIVERABLES: "Entregables",
+  DELIVERY: "Entrega",
+  RISKS: "Riesgos",
+  DECISIONS: "Decisiones",
+  CUSTOM: "Personalizada",
+  NOTES: "Notas",
+};
+
 type FormState = {
   title: string;
   slug: string;
@@ -81,6 +120,7 @@ const emptyForm: FormState = {
 
 export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isNavigating, startNavigation] = useTransition();
   const projectQuery = useProject(projectId, true);
   const pagesQuery = useProjectDocumentPages(projectId, true);
@@ -127,6 +167,15 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
   const pages = pagesQuery.data?.items ?? [];
   const snapshots = snapshotsQuery.data?.items ?? [];
   const approvedPages = pages.filter((page) => page.status === "APPROVED");
+  const requestedSection = searchParams.get("section");
+  const activeSection = isDocumentationSection(requestedSection)
+    ? requestedSection
+    : "pages";
+  const contextStatus = snapshots.length
+    ? `${snapshots.length} contexto${snapshots.length === 1 ? "" : "s"}`
+    : approvedPages.length
+      ? "Listo para crear"
+      : "Sin páginas aprobadas";
   const selectedSnapshot =
     snapshots.find((snapshot) => snapshot.id === selectedSnapshotId) ??
     snapshots[0];
@@ -157,9 +206,9 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
   ) {
     return (
       <DataPageState
-        description="Cargando paginas documentales reales."
+        description="Cargando páginas documentales."
         kind="loading"
-        title="Documentacion"
+        title="Documentación"
       />
     );
   }
@@ -170,7 +219,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
     isForbidden(snapshotsQuery.error)
   ) {
     return (
-      <PermissionDeniedState description="Tus capacidades actuales no incluyen lectura de la documentacion de este proyecto." />
+      <PermissionDeniedState description="Tus capacidades actuales no incluyen lectura de la documentación de este proyecto." />
     );
   }
 
@@ -182,14 +231,14 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
   ) {
     return (
       <DataPageState
-        description="No pudimos cargar la documentacion real del proyecto."
+        description="No pudimos cargar la documentación del proyecto."
         kind="error"
         onRetry={() => {
           void projectQuery.refetch();
           void pagesQuery.refetch();
           void snapshotsQuery.refetch();
         }}
-        title="Documentacion"
+        title="Documentación"
       />
     );
   }
@@ -201,8 +250,8 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
     setFormOwnerId("new");
     setFeedback({
       tone: "info",
-      title: "Nueva pagina",
-      description: "Completa titulo y contenido para persistirla en backend.",
+        title: "Nueva página",
+        description: "Completa título y contenido para crear el borrador.",
     });
   }
 
@@ -228,8 +277,8 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
     if (!payload.title.trim()) {
       setFeedback({
         tone: "danger",
-        title: "Titulo requerido",
-        description: "La pagina necesita un titulo antes de guardar.",
+        title: "Título requerido",
+        description: "La página necesita un título antes de guardar.",
       });
       return;
     }
@@ -243,12 +292,12 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
           setFormOwnerId(page.id);
           setFeedback({
             tone: "success",
-            title: "Pagina creada",
-            description: "La documentacion persiste en backend.",
+            title: "Página creada",
+            description: "El borrador quedó guardado.",
           });
         },
         onError: (error) =>
-          setFeedback(toFeedback(error, "No se pudo crear la pagina.")),
+          setFeedback(toFeedback(error, "No se pudo crear la página.")),
       });
       return;
     }
@@ -258,7 +307,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
         tone: "danger",
         title: "Edicion bloqueada",
         description:
-          "Las paginas aprobadas o archivadas no se editan en sitio.",
+          "Las páginas aprobadas o archivadas no se editan en sitio.",
       });
       return;
     }
@@ -275,12 +324,12 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
           setFormOwnerId(page.id);
           setFeedback({
             tone: "success",
-            title: "Pagina guardada",
-            description: `Version actual ${page.version}.`,
+            title: "Página guardada",
+            description: `Versión actual ${page.version}.`,
           });
         },
         onError: (error) =>
-          setFeedback(toFeedback(error, "No se pudo guardar la pagina.")),
+          setFeedback(toFeedback(error, "No se pudo guardar la página.")),
       },
     );
   }
@@ -293,11 +342,11 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
       onSuccess: (page) =>
         setFeedback({
           tone: "success",
-          title: "Enviada a revision",
-          description: `Version ${page.version}.`,
+          title: "Enviada a revisión",
+          description: `Versión ${page.version}.`,
         }),
       onError: (error) =>
-        setFeedback(toFeedback(error, "No se pudo enviar a revision.")),
+        setFeedback(toFeedback(error, "No se pudo enviar a revisión.")),
     });
   }
 
@@ -309,11 +358,11 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
       onSuccess: (page) =>
         setFeedback({
           tone: "success",
-          title: "Pagina aprobada",
-          description: `Version inmutable ${page.version}.`,
+          title: "Página aprobada",
+          description: `Versión inmutable ${page.version}.`,
         }),
       onError: (error) =>
-        setFeedback(toFeedback(error, "No se pudo aprobar la pagina.")),
+        setFeedback(toFeedback(error, "No se pudo aprobar la página.")),
     });
   }
 
@@ -325,11 +374,11 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
       onSuccess: (page) =>
         setFeedback({
           tone: "success",
-          title: "Pagina archivada",
+          title: "Página archivada",
           description: `Estado actual ${page.status}.`,
         }),
       onError: (error) =>
-        setFeedback(toFeedback(error, "No se pudo archivar la pagina.")),
+        setFeedback(toFeedback(error, "No se pudo archivar la página.")),
     });
   }
 
@@ -349,8 +398,8 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
         onSuccess: () =>
           setFeedback({
             tone: "success",
-            title: "Indice reordenado",
-            description: "El orden quedo persistido.",
+            title: "Índice reordenado",
+            description: "El orden quedó guardado.",
           }),
         onError: (error) =>
           setFeedback(toFeedback(error, "No se pudo reordenar.")),
@@ -367,7 +416,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
           tone: "success",
           title: "Prompt documental preparado",
           description:
-            "Copialo y usalo con una IA externa. InflightOS no llama a ningun proveedor IA.",
+            "Cópialo y úsalo con una IA externa. InflightOS no llama a proveedores de IA.",
         });
       },
       onError: (error) =>
@@ -386,7 +435,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
       setCopyFeedback("Prompt copiado al portapapeles.");
     } catch {
       setCopyFeedback(
-        "No se pudo validar el clipboard en este navegador; el prompt completo esta visible para copiar manualmente.",
+        "No se pudo validar el portapapeles en este navegador; el prompt completo está visible para copiar manualmente.",
       );
     }
   }
@@ -402,11 +451,11 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
       parsed = JSON.parse(importJson);
     } catch {
       setPreviewErrors([
-        { path: "$", message: "El contenido pegado no es JSON valido." },
+        { path: "$", message: "El contenido pegado no es JSON válido." },
       ]);
       setFeedback({
         tone: "danger",
-        title: "JSON invalido",
+        title: "JSON inválido",
         description: "Corrige la sintaxis antes de previsualizar.",
       });
       return;
@@ -419,7 +468,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
           tone: "success",
           title: "Preview listo",
           description:
-            "No se crearon paginas documentales. Confirma la importacion para escribir.",
+            "No se crearon páginas. Confirma la importación para escribir.",
         });
       },
       onError: (error) => {
@@ -441,7 +490,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
       parsed = JSON.parse(importJson);
     } catch {
       setPreviewErrors([
-        { path: "$", message: "El contenido pegado ya no es JSON valido." },
+        { path: "$", message: "El contenido pegado ya no es JSON válido." },
       ]);
       return;
     }
@@ -454,15 +503,15 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
           setPreviewErrors([]);
           setFeedback({
             tone: "success",
-            title: "Importacion confirmada",
-            description: `${response.summary.pagesCreated} paginas DRAFT creadas.`,
+            title: "Importación confirmada",
+            description: `${response.summary.pagesCreated} páginas en borrador creadas.`,
           });
         },
         onError: (error) => {
           setPreviewErrors(extractImportIssues(error));
           setPreviewRequestId(isApiError(error) ? error.requestId : undefined);
           setFeedback(
-            toFeedback(error, "No se pudo confirmar la importacion."),
+            toFeedback(error, "No se pudo confirmar la importación."),
           );
         },
       },
@@ -475,7 +524,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
         tone: "danger",
         title: "Snapshot bloqueado",
         description:
-          "Aprueba al menos una pagina documental antes de crear una fotografia de contexto.",
+          "Aprueba al menos una página documental antes de crear un contexto para roadmap.",
       });
       return;
     }
@@ -484,8 +533,8 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
         setSelectedSnapshotId(snapshot.id);
         setFeedback({
           tone: "success",
-          title: "Snapshot de contexto creado",
-          description: `Hash ${snapshot.approvedDocumentationHash.slice(0, 12)} persistido para roadmap.`,
+          title: "Contexto para roadmap creado",
+          description: `${snapshot.sourcePageIds.length} páginas aprobadas quedaron congeladas.`,
         });
       },
       onError: (error) =>
@@ -495,27 +544,87 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
     });
   }
 
+  function handleSectionChange(section: DocumentationSection) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (section === "pages") {
+      params.delete("section");
+    } else {
+      params.set("section", section);
+    }
+    const query = params.toString();
+    startNavigation(() => {
+      window.history.pushState(
+        null,
+        "",
+        `/projects/${projectId}/documentation${query ? `?${query}` : ""}`,
+      );
+    });
+  }
+
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Project OS · Documentacion</p>
-          <h1>{projectQuery.data.key} · Documentacion</h1>
+        <div className={styles.headerContent}>
+          <nav aria-label="Ruta" className={styles.breadcrumb}>
+            <Link href="/projects">Proyectos</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/projects/${projectId}`}>{projectQuery.data.name}</Link>
+            <span aria-hidden="true">/</span>
+            <span>Documentación</span>
+          </nav>
+          <p className={styles.kicker}>Project OS</p>
+          <h1>Documentación</h1>
           <p>
-            Paginas documentales versionadas, persistidas en backend y trazables
-            por proyecto.
+            Contenido versionado para alinear alcance, decisiones y contexto de
+            roadmap.
           </p>
+          <dl className={styles.summaryGrid} aria-label="Resumen documental">
+            <div>
+              <dt>Páginas</dt>
+              <dd>{pages.length}</dd>
+            </div>
+            <div>
+              <dt>Aprobadas</dt>
+              <dd>{approvedPages.length}</dd>
+            </div>
+            <div>
+              <dt>Contexto</dt>
+              <dd>{contextStatus}</dd>
+            </div>
+          </dl>
         </div>
-        <Button
-          loading={isNavigating}
-          onClick={() =>
-            startNavigation(() => router.push(`/projects/${projectId}`))
-          }
-          variant="secondary"
-        >
-          Volver al proyecto
-        </Button>
+        <div className={styles.headerActions}>
+          {activeSection === "pages" ? (
+            <Button onClick={handleCreateStart} variant="primary">
+              Nueva página
+            </Button>
+          ) : null}
+          <Button
+            loading={isNavigating}
+            onClick={() =>
+              startNavigation(() => router.push(`/projects/${projectId}`))
+            }
+            variant="secondary"
+          >
+            Abrir proyecto
+          </Button>
+        </div>
       </header>
+
+      <nav className={styles.sectionNavigation} aria-label="Documentación">
+        {documentationSections.map((section) => (
+          <button
+            aria-current={activeSection === section.id ? "page" : undefined}
+            className={styles.sectionButton}
+            key={section.id}
+            onClick={() => handleSectionChange(section.id)}
+            type="button"
+          >
+            <span>{section.label}</span>
+            <small>{section.description}</small>
+          </button>
+        ))}
+      </nav>
 
       {feedback ? (
         <InlineFeedback
@@ -525,10 +634,11 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
         />
       ) : null}
 
-      <Card>
+      {activeSection === "context" ? (
+        <Card>
         <CardHeader
-          title="Snapshots de contexto"
-          description="Fotografias inmutables de paginas APPROVED para alimentar roadmap. Crear snapshot no modifica documentacion."
+          title="Contexto para roadmap"
+          description="Congela una versión de la documentación aprobada para que el roadmap conserve una fuente estable."
         />
         <CardBody>
           <div className={styles.snapshotPanel}>
@@ -539,19 +649,19 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                 onClick={handleCreateSnapshot}
                 variant="primary"
               >
-                Crear snapshot de contexto
+                Crear contexto
               </Button>
               <span className={styles.inlineNote}>
                 {approvedPages.length > 0
-                  ? `${approvedPages.length} paginas aprobadas disponibles.`
-                  : "No hay paginas aprobadas; aprueba documentacion antes de snapshot."}
+                  ? `${approvedPages.length} páginas aprobadas disponibles.`
+                  : "No hay páginas aprobadas; aprueba documentación antes de crear contexto."}
               </span>
             </div>
             {snapshots.length === 0 ? (
               <InlineFeedback
                 compact
-                description="Roadmap podra seleccionar snapshots cuando exista al menos uno. No se crea placeholder de roadmap aqui."
-                title="Sin snapshots"
+                description="El roadmap podrá seleccionar contextos cuando exista al menos uno."
+                title="Sin contextos"
                 tone="info"
               />
             ) : (
@@ -583,9 +693,9 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                     <dd>
                       <code>{selectedSnapshot.approvedDocumentationHash}</code>
                     </dd>
-                    <dt>Paginas fuente</dt>
+                    <dt>Páginas fuente</dt>
                     <dd>{selectedSnapshot.sourcePageIds.length}</dd>
-                    <dt>Versiones</dt>
+                    <dt>Versiones incluidas</dt>
                     <dd>
                       <code>
                         {JSON.stringify(selectedSnapshot.sourcePageVersions)}
@@ -606,12 +716,14 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
             )}
           </div>
         </CardBody>
-      </Card>
+        </Card>
+      ) : null}
 
-      <Card>
+      {activeSection === "import" ? (
+        <Card>
         <CardHeader
-          title="Entrevista documental con IA externa"
-          description="Genera un prompt versionado, pega aqui el JSON final y revisa el preview antes de escribir paginas reales. InflightOS no llama a proveedores IA."
+          title="Importar con IA"
+          description="Genera un prompt versionado, pega aquí el JSON final y revisa la previsualización antes de crear páginas."
         />
         <CardBody>
           <div className={styles.importFlow}>
@@ -621,7 +733,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                 onClick={handlePrepareInterview}
                 variant="primary"
               >
-                Preparar entrevista documental
+                Preparar entrevista
               </Button>
               <Button disabled={!promptPanel} onClick={handleCopyPrompt}>
                 Copiar prompt
@@ -654,7 +766,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                   ))}
                 </ol>
                 <label className={styles.importLabel}>
-                  Prompt documental completo
+                  Prompt completo
                   <textarea readOnly rows={10} value={promptPanel.prompt} />
                 </label>
               </section>
@@ -677,12 +789,12 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                         {
                           path: "$",
                           message:
-                            "El JSON cambio despues del preview; vuelve a validar antes de confirmar.",
+                            "El JSON cambió después de previsualizar; vuelve a validar antes de confirmar.",
                         },
                       ]);
                     }
                   }}
-                  placeholder="Pega aqui el JSON final producido por la IA externa"
+                  placeholder="Pega aquí el JSON final producido por la IA externa"
                   rows={10}
                   value={importJson}
                 />
@@ -701,20 +813,20 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                   loading={commitImportMutation.isPending}
                   onClick={handleCommitImport}
                 >
-                  Confirmar importación
+                  {preview ? `Importar ${preview.summary.pagesToCreate} páginas` : "Importar páginas"}
                 </Button>
               </div>
               {previewRequestId ? (
                 <InlineFeedback
                   compact
                   description={`requestId: ${previewRequestId}`}
-                  title="Error backend"
+                  title="Error de validación"
                   tone="danger"
                 />
               ) : null}
               {previewErrors.length > 0 ? (
                 <div className={styles.issueList} role="alert">
-                  <strong>Errores de validacion</strong>
+                  <strong>Errores de validación</strong>
                   <ul>
                     {previewErrors.map((issue) => (
                       <li key={`${issue.path}-${issue.message}`}>
@@ -726,7 +838,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
               ) : null}
               {preview?.warnings.length ? (
                 <div className={styles.warningList}>
-                  <strong>Warnings</strong>
+                  <strong>Advertencias</strong>
                   <ul>
                     {preview.warnings.map((warning) => (
                       <li key={`${warning.path}-${warning.message}`}>
@@ -743,24 +855,24 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                 >
                   <div className={styles.versionGrid}>
                     <span>
-                      Paginas: <strong>{preview.summary.pagesToCreate}</strong>
+                      Páginas: <strong>{preview.summary.pagesToCreate}</strong>
                     </span>
                     <span>
                       Checklist:{" "}
                       <strong>{preview.summary.checklistItems}</strong>
                     </span>
                     <span>
-                      Facts: <strong>{preview.summary.facts}</strong>
+                      Hechos: <strong>{preview.summary.facts}</strong>
                     </span>
                     <span>
-                      Assumptions:{" "}
+                      Supuestos:{" "}
                       <strong>{preview.summary.assumptions}</strong>
                     </span>
                     <span>
-                      Decisions: <strong>{preview.summary.decisions}</strong>
+                      Decisiones: <strong>{preview.summary.decisions}</strong>
                     </span>
                     <span>
-                      Risks: <strong>{preview.summary.risks}</strong>
+                      Riesgos: <strong>{preview.summary.risks}</strong>
                     </span>
                   </div>
                   <ul className={styles.previewPages}>
@@ -768,13 +880,10 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                       <li key={page.clientReference}>
                         <strong>{page.title}</strong>
                         <span>
-                          <code>{page.slug}</code> · {page.pageType}
+                          <code>{page.slug}</code> · {pageTypeLabels[page.pageType]}
                         </span>
                         <span>
-                          Checklist {page.checklistCount} · Facts{" "}
-                          {page.factsCount} · Assumptions{" "}
-                          {page.assumptionsCount} · Decisions{" "}
-                          {page.decisionsCount} · Risks {page.risksCount}
+                          Checklist {page.checklistCount} · Hechos {page.factsCount} · Supuestos {page.assumptionsCount} · Decisiones {page.decisionsCount} · Riesgos {page.risksCount}
                         </span>
                       </li>
                     ))}
@@ -784,29 +893,14 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
             </section>
           </div>
         </CardBody>
-      </Card>
-
-      {pages.length === 0 && !isCreating ? (
-        <Card>
-          <CardHeader
-            title="Aun no hay paginas documentales"
-            description="Un proyecto sin paginas se mantiene en readiness EMPTY."
-          />
-          <CardBody>
-            <p>
-              Empieza con una pagina manual. No se usa demo data, import IA ni
-              localStorage en este loop.
-            </p>
-            <Button onClick={handleCreateStart} variant="primary">
-              Crear pagina manual
-            </Button>
-          </CardBody>
         </Card>
       ) : null}
 
-      <div className={styles.workspace}>
+      {activeSection === "pages" ? (
+        <div className={styles.workspace}>
         <DocumentIndex
           onCreate={handleCreateStart}
+          onImport={() => handleSectionChange("import")}
           onMove={handleMove}
           onSelect={handleSelect}
           pages={pages}
@@ -819,8 +913,8 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
             <div>
               <h2>
                 {isCreating
-                  ? "Nueva pagina"
-                  : (selectedPage?.title ?? "Selecciona una pagina")}
+                  ? "Nueva página"
+                  : (selectedPage?.title ?? "Documenta este proyecto")}
               </h2>
               {selectedPage ? (
                 <div className={styles.headerBadges}>
@@ -829,7 +923,8 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                 </div>
               ) : null}
             </div>
-            <div className={styles.actionRow}>
+            {isCreating || selectedPage ? (
+              <div className={styles.actionRow}>
               <Button
                 disabled={
                   !isCreating && (!selectedPage || isApproved || isArchived)
@@ -848,7 +943,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                 }
                 onClick={handleSubmitReview}
               >
-                Enviar a revision
+                Enviar a revisión
               </Button>
               <Button
                 disabled={
@@ -869,13 +964,19 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
               >
                 Archivar
               </Button>
-            </div>
+              </div>
+            ) : null}
           </div>
 
           {!isCreating && !selectedPage ? (
-            <div className={styles.emptyEditor}>
-              Selecciona una pagina o crea una nueva.
-            </div>
+            <EmptyState
+              className={styles.editorEmptyState}
+              description="El editor se habilita cuando creas una página manual o importas contenido validado desde una IA externa."
+              primaryAction={<Button onClick={handleCreateStart} variant="primary">Crear primera página</Button>}
+              secondaryAction={<Button onClick={() => handleSectionChange("import")}>Importar con IA</Button>}
+              title="No hay una página para editar"
+              variant="documents"
+            />
           ) : (
             <form
               className={styles.form}
@@ -887,13 +988,13 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
               {isApproved ? (
                 <InlineFeedback
                   compact
-                  description="Para cambios posteriores se necesita una nueva version/draft; esta pagina no se muta en sitio."
-                  title="Pagina aprobada inmutable"
+                  description="Para cambios posteriores se necesita una nueva versión; esta página no se muta en sitio."
+                  title="Página aprobada inmutable"
                   tone="info"
                 />
               ) : null}
               <label>
-                Titulo
+                Título
                 <input
                   disabled={isApproved || isArchived}
                   onChange={(event) =>
@@ -909,7 +1010,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                   onChange={(event) =>
                     updateForm({ ...activeForm, slug: event.target.value })
                   }
-                  placeholder="Se genera desde el titulo si queda vacio"
+                  placeholder="Se genera desde el título si queda vacío"
                   value={activeForm.slug}
                 />
               </label>
@@ -927,7 +1028,7 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
                 >
                   {pageTypes.map((pageType) => (
                     <option key={pageType} value={pageType}>
-                      {pageType}
+                      {pageTypeLabels[pageType]}
                     </option>
                   ))}
                 </select>
@@ -1003,10 +1104,17 @@ export function ProjectDocumentationPage({ projectId }: { projectId: string }) {
           )}
         </main>
 
-        <DocumentInspector page={selectedPage} />
-      </div>
+        <DocumentInspector hasPages={pages.length > 0} isCreating={isCreating} page={selectedPage} />
+        </div>
+      ) : null}
     </div>
   );
+}
+
+function isDocumentationSection(
+  value: string | null,
+): value is DocumentationSection {
+  return documentationSections.some((section) => section.id === value);
 }
 
 function TraceTextarea({

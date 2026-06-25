@@ -7,7 +7,7 @@ import { createClient, fetchClients } from "./clients.service";
 export function useClients(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: clientKeys.list(organizationId),
-    queryFn: fetchClients,
+    queryFn: ({ signal }) => fetchClients(signal),
     enabled,
   });
 }

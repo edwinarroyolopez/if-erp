@@ -13,7 +13,7 @@ import {
 export function useAccessibleOrganizations(enabled: boolean) {
   return useQuery({
     queryKey: organizationKeys.accessible(),
-    queryFn: fetchAccessibleOrganizations,
+    queryFn: ({ signal }) => fetchAccessibleOrganizations(signal),
     enabled,
   });
 }

@@ -1,0 +1,261 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.navigationColumn {
+  position: sticky;
+  top: 16px;
+}
+
+.navigationBody {
+  padding: 12px;
+}
+
+.navigationList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navigationLink {
+  min-height: 44px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-text);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-ease-standard),
+    transform var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
+}
+
+.navigationLink[aria-current="page"] {
+  border-color: var(--ds-border-selected);
+  background: var(--ds-surface-selected);
+}
+
+.navigationLink:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.navigationBadge {
+  flex: 0 0 auto;
+}
+
+.contentColumn,
+.section {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.objectiveCard {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  border: 1px solid color-mix(in srgb, var(--ds-border-info) 72%, var(--ds-border));
+  border-radius: var(--ds-radius-card);
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--ds-info-bg) 32%, transparent), transparent 34%),
+    color-mix(in srgb, var(--ds-surface-raised) 92%, var(--ds-info-bg));
+}
+
+.objectiveIcon,
+.summaryIcon {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--ds-border-info);
+  background: color-mix(in srgb, var(--ds-info-bg) 74%, var(--ds-surface));
+  color: var(--ds-info);
+}
+
+.objectiveIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+}
+
+.objectiveCopy {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.objectiveEyebrow,
+.summaryCopy span {
+  color: var(--ds-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-meta-size);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.objectiveCopy p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ds-text);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.summaryItem {
+  min-width: 0;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background: color-mix(in srgb, var(--ds-surface-raised) 88%, var(--ds-surface));
+}
+
+.summaryIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+}
+
+.summaryCopy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.summaryCopy strong {
+  overflow: hidden;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badgeCluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.progressGroup {
+  display: grid;
+  gap: 6px;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progressTrack {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ds-border);
+}
+
+.progressBar {
+  height: 100%;
+  background: var(--ds-primary);
+}
+
+.readinessGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navigationLink:hover {
+    border-color: var(--ds-border-strong);
+    background: var(--ds-surface-field-hover);
+    transform: translateY(calc(var(--ds-motion-distance-xs) * -1));
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .navigationColumn {
+    position: static;
+  }
+
+  .navigationList {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .navigationList {
+    grid-template-columns: 1fr;
+  }
+
+  .navigationLink {
+    min-height: 40px;
+  }
+
+  .objectiveCard,
+  .summaryItem {
+    grid-template-columns: 1fr;
+  }
+
+  .objectiveCopy p {
+    -webkit-line-clamp: 6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigationLink {
+    transition: none;
+  }
+
+  .navigationLink:hover {
+    transform: none;
+  }
+}

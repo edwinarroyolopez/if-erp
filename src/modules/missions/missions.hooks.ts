@@ -11,7 +11,7 @@ export function useMissions(
 ) {
   return useQuery({
     queryKey: missionKeys.list(organizationId, filters),
-    queryFn: () => fetchMissions(filters),
+    queryFn: ({ signal }) => fetchMissions(filters, signal),
     enabled,
   });
 }
@@ -19,7 +19,7 @@ export function useMissions(
 export function useMission(missionId: string, enabled: boolean) {
   return useQuery({
     queryKey: missionKeys.detail(missionId),
-    queryFn: () => fetchMission(missionId),
+    queryFn: ({ signal }) => fetchMission(missionId, signal),
     enabled,
   });
 }

@@ -21,24 +21,27 @@ export function loginWithPassword(input: { email: string; password: string }) {
   });
 }
 
-export function fetchAuthMe() {
+export function fetchAuthMe(signal?: AbortSignal) {
   return apiRequest({
     path: "/auth/me",
     schema: authMeResponseSchema,
+    signal,
   });
 }
 
-export function fetchAuthCapabilities() {
+export function fetchAuthCapabilities(signal?: AbortSignal) {
   return apiRequest({
     path: "/auth/capabilities",
     schema: authCapabilitiesResponseSchema,
+    signal,
   });
 }
 
-export function fetchAuthSessions() {
+export function fetchAuthSessions(signal?: AbortSignal) {
   return apiRequest({
     path: "/auth/sessions",
     schema: sessionListResponseSchema,
+    signal,
   });
 }
 

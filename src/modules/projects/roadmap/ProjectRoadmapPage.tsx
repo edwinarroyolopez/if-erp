@@ -35,6 +35,7 @@ export function ProjectRoadmapPage({ projectId }: { projectId: string }) {
   const commitMutation = useCommitProjectRoadmapImport(projectId);
   const activateMutation = useActivateProjectRoadmap(projectId);
   const [selectedSnapshotId, setSelectedSnapshotId] = useState<string>("");
+  const [roadmapDraft, setRoadmapDraft] = useState("");
   const [promptPanel, setPromptPanel] =
     useState<ProjectRoadmapPromptResponse | null>(null);
   const [roadmapJson, setRoadmapJson] = useState("");
@@ -101,19 +102,25 @@ export function ProjectRoadmapPage({ projectId }: { projectId: string }) {
 
   function preparePrompt() {
     if (!selectedSnapshot) return;
-    promptMutation.mutate(selectedSnapshot.id, {
-      onSuccess: (response) => {
-        setPromptPanel(response);
-        setFeedback({
-          tone: "success",
-          title: "Prompt roadmap preparado",
-          description:
-            "Copialo y usa una IA externa. InflightOS no llama proveedores IA.",
-        });
+    promptMutation.mutate(
+      {
+        snapshotId: selectedSnapshot.id,
+        roadmapDraft: roadmapDraft.trim() || undefined,
       },
-      onError: (error) =>
-        setFeedback(toFeedback(error, "No se pudo preparar prompt roadmap.")),
-    });
+      {
+        onSuccess: (response) => {
+          setPromptPanel(response);
+          setFeedback({
+            tone: "success",
+            title: "Prompt roadmap preparado",
+            description:
+              "Copialo y usa una IA externa. InflightOS no llama proveedores IA.",
+          });
+        },
+        onError: (error) =>
+          setFeedback(toFeedback(error, "No se pudo preparar prompt roadmap.")),
+      },
+    );
   }
 
   function previewImport() {
@@ -231,6 +238,17 @@ export function ProjectRoadmapPage({ projectId }: { projectId: string }) {
                 tone="info"
               />
             ) : null}
+            <label>
+              Borrador de roadmap opcional
+              <textarea
+                aria-label="Borrador roadmap opcional"
+                maxLength={60000}
+                onChange={(event) => setRoadmapDraft(event.target.value)}
+                placeholder="Pega aqui un borrador, notas o roadmap 30/90/180/365 para enriquecer el prompt. No pegues secretos, tokens ni credenciales. Las paginas aprobadas siguen siendo la fuente trazable."
+                rows={8}
+                value={roadmapDraft}
+              />
+            </label>
             <div className={styles.actions}>
               <Button
                 disabled={!selectedSnapshot}

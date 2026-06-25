@@ -7,7 +7,7 @@ import { fetchDeliverables } from "./deliverables.service";
 export function useDeliverables(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: deliverableKeys.list(organizationId),
-    queryFn: fetchDeliverables,
+    queryFn: ({ signal }) => fetchDeliverables(signal),
     enabled,
   });
 }

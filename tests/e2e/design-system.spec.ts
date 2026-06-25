@@ -59,7 +59,7 @@ test("supports touch drag on mobile board", async ({ browser }) => {
   const page = await context.newPage();
 
   await page.addInitScript(() => window.localStorage.clear());
-  await page.goto("http://127.0.0.1:3200/design-system#scrum-board");
+  await page.goto("/design-system#scrum-board");
   await page.locator("#scrum-board").waitFor();
 
   await dragByTouch(

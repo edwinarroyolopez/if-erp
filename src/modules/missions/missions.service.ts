@@ -7,7 +7,10 @@ import {
   missionListResponseSchema,
 } from "@/services/api/api-contracts";
 
-export function fetchMissions(filters: { projectId?: string; status?: string }) {
+export function fetchMissions(
+  filters: { projectId?: string; status?: string },
+  signal?: AbortSignal,
+) {
   const params = new URLSearchParams();
   if (filters.projectId) {
     params.set("projectId", filters.projectId);
@@ -19,13 +22,15 @@ export function fetchMissions(filters: { projectId?: string; status?: string }) 
   return apiRequest({
     path: `/missions${params.size > 0 ? `?${params.toString()}` : ""}`,
     schema: missionListResponseSchema,
+    signal,
   });
 }
 
-export function fetchMission(missionId: string) {
+export function fetchMission(missionId: string, signal?: AbortSignal) {
   return apiRequest({
     path: `/missions/${missionId}`,
     schema: missionDetailResponseSchema,
+    signal,
   });
 }
 

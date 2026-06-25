@@ -15,7 +15,7 @@ import {
 export function useAccessPermissions(enabled: boolean) {
   return useQuery({
     queryKey: accessKeys.permissions(),
-    queryFn: fetchAccessPermissions,
+    queryFn: ({ signal }) => fetchAccessPermissions(signal),
     enabled,
   });
 }
@@ -23,7 +23,7 @@ export function useAccessPermissions(enabled: boolean) {
 export function useAccessRoles(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: accessKeys.roles(organizationId),
-    queryFn: fetchAccessRoles,
+    queryFn: ({ signal }) => fetchAccessRoles(signal),
     enabled,
   });
 }
@@ -31,7 +31,7 @@ export function useAccessRoles(organizationId: string, enabled: boolean) {
 export function useAccessAssignments(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: accessKeys.assignments(organizationId),
-    queryFn: fetchAccessAssignments,
+    queryFn: ({ signal }) => fetchAccessAssignments(signal),
     enabled,
   });
 }
@@ -43,7 +43,7 @@ export function useAccessUsers(
 ) {
   return useQuery({
     queryKey: accessKeys.users(organizationId, { search }),
-    queryFn: () => fetchAccessUsers(search),
+    queryFn: ({ signal }) => fetchAccessUsers(search, signal),
     enabled,
   });
 }

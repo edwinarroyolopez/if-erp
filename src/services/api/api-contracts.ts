@@ -1048,6 +1048,72 @@ export const accessRoleAssignmentResponseSchema = z.object({
   id: z.string().min(1),
 });
 
+export const projectConnectorMirrorStatusSchema = z.enum([
+  "CREATED",
+  "CONNECTED",
+  "BLOCKED",
+  "REVOKED",
+]);
+
+export const projectConnectorEndpointMirrorSchema = z
+  .object({
+    id: z.string().min(1),
+    key: z.string().min(1),
+    name: z.string().min(1),
+    method: z.enum(["GET", "POST"]),
+    path: z.string().min(1),
+    status: z.enum(["ACTIVE"]),
+  })
+  .strict();
+
+export const projectConnectorMirrorSchema = z
+  .object({
+    id: z.string().min(1),
+    organizationId: z.string().min(1),
+    projectId: z.string().min(1),
+    remoteConnectionId: z.string().min(1),
+    remoteConnectorId: z.string().min(1).optional(),
+    connectorKey: z.string().min(1).optional(),
+    connectorName: z.string().min(1).optional(),
+    projectKey: z.string().min(1),
+    host: z.string().min(1),
+    apiKeyPrefix: z.string().min(1).optional(),
+    status: projectConnectorMirrorStatusSchema,
+    connectedAt: z.string().min(1).optional(),
+    blockedAt: z.string().min(1).optional(),
+    blockedReason: z.string().min(1).optional(),
+    revokedAt: z.string().min(1).optional(),
+    revokeReason: z.string().min(1).optional(),
+    lastSyncedAt: z.string().min(1).optional(),
+    lastUsedAt: z.string().min(1).optional(),
+    endpoints: z.array(projectConnectorEndpointMirrorSchema),
+    createdByUserId: z.string().min(1),
+    updatedByUserId: z.string().min(1).optional(),
+    createdAt: z.string().min(1).optional(),
+    updatedAt: z.string().min(1).optional(),
+  })
+  .strict();
+
+export const projectConnectorMirrorListResponseSchema = z
+  .object({
+    items: z.array(projectConnectorMirrorSchema),
+  })
+  .strict();
+
+export const projectConnectorMirrorDetailResponseSchema =
+  projectConnectorMirrorSchema;
+
+export const connectProjectConnectorInputSchema = z
+  .object({
+    projectKey: z.string().min(1),
+    host: z.string().min(1),
+    apiKey: z.string().min(1),
+  })
+  .strict();
+
+export const connectProjectConnectorResponseSchema = projectConnectorMirrorSchema;
+export const syncProjectConnectorResponseSchema = projectConnectorMirrorSchema;
+
 export type ApiErrorPayload = z.infer<typeof apiErrorPayloadSchema>;
 export type AuthCapabilitiesResponse = z.infer<
   typeof authCapabilitiesResponseSchema
@@ -1191,4 +1257,19 @@ export type AccessRoleAssignmentPayload = z.infer<
 >;
 export type AccessRoleAssignmentResponse = z.infer<
   typeof accessRoleAssignmentResponseSchema
+>;
+export type ProjectConnectorMirrorStatus = z.infer<
+  typeof projectConnectorMirrorStatusSchema
+>;
+export type ProjectConnectorEndpointMirror = z.infer<
+  typeof projectConnectorEndpointMirrorSchema
+>;
+export type ProjectConnectorMirror = z.infer<
+  typeof projectConnectorMirrorSchema
+>;
+export type ProjectConnectorMirrorListResponse = z.infer<
+  typeof projectConnectorMirrorListResponseSchema
+>;
+export type ConnectProjectConnectorInput = z.infer<
+  typeof connectProjectConnectorInputSchema
 >;

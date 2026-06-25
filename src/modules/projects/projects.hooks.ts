@@ -70,7 +70,7 @@ import type {
 export function useProjects(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.list(organizationId),
-    queryFn: fetchProjects,
+    queryFn: ({ signal }) => fetchProjects(signal),
     enabled,
   });
 }
@@ -78,7 +78,7 @@ export function useProjects(organizationId: string, enabled: boolean) {
 export function useProject(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.detail(projectId),
-    queryFn: () => fetchProject(projectId),
+    queryFn: ({ signal }) => fetchProject(projectId, signal),
     enabled,
   });
 }
@@ -86,7 +86,7 @@ export function useProject(projectId: string, enabled: boolean) {
 export function useProjectReadiness(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.readiness(projectId),
-    queryFn: () => fetchProjectReadiness(projectId),
+    queryFn: ({ signal }) => fetchProjectReadiness(projectId, signal),
     enabled,
   });
 }
@@ -94,7 +94,7 @@ export function useProjectReadiness(projectId: string, enabled: boolean) {
 export function useProjectDocumentation(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.documentation(projectId),
-    queryFn: () => fetchProjectDocumentation(projectId),
+    queryFn: ({ signal }) => fetchProjectDocumentation(projectId, signal),
     enabled,
   });
 }
@@ -102,7 +102,7 @@ export function useProjectDocumentation(projectId: string, enabled: boolean) {
 export function useProjectDocumentPages(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.documentPages(projectId),
-    queryFn: () => fetchProjectDocumentPages(projectId),
+    queryFn: ({ signal }) => fetchProjectDocumentPages(projectId, signal),
     enabled,
   });
 }
@@ -113,7 +113,7 @@ export function useProjectContextSnapshots(
 ) {
   return useQuery({
     queryKey: projectKeys.contextSnapshots(projectId),
-    queryFn: () => fetchProjectContextSnapshots(projectId),
+    queryFn: ({ signal }) => fetchProjectContextSnapshots(projectId, signal),
     enabled,
   });
 }
@@ -296,7 +296,7 @@ export function useUpdateProjectDocumentation(projectId: string) {
 export function useProjectRoadmap(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.roadmap(projectId),
-    queryFn: () => fetchProjectRoadmap(projectId),
+    queryFn: ({ signal }) => fetchProjectRoadmap(projectId, signal),
     enabled,
   });
 }
@@ -304,7 +304,7 @@ export function useProjectRoadmap(projectId: string, enabled: boolean) {
 export function useProjectRoadmaps(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.roadmaps(projectId),
-    queryFn: () => fetchProjectRoadmaps(projectId),
+    queryFn: ({ signal }) => fetchProjectRoadmaps(projectId, signal),
     enabled,
   });
 }
@@ -312,7 +312,7 @@ export function useProjectRoadmaps(projectId: string, enabled: boolean) {
 export function useProjectBacklog(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.backlog(projectId),
-    queryFn: () => fetchProjectBacklog(projectId),
+    queryFn: ({ signal }) => fetchProjectBacklog(projectId, signal),
     enabled,
   });
 }
@@ -324,7 +324,7 @@ export function useProjectActivity(
 ) {
   return useQuery({
     queryKey: projectKeys.activity(projectId, filters),
-    queryFn: () => fetchProjectActivity(projectId, filters),
+    queryFn: ({ signal }) => fetchProjectActivity(projectId, filters, signal),
     enabled,
   });
 }
@@ -332,7 +332,7 @@ export function useProjectActivity(
 export function useProjectTeam(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.team(projectId),
-    queryFn: () => fetchProjectTeam(projectId),
+    queryFn: ({ signal }) => fetchProjectTeam(projectId, signal),
     enabled,
   });
 }
@@ -502,7 +502,7 @@ export function useArchiveProjectBacklogItem(projectId: string) {
 export function useProjectSprints(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectKeys.sprints(projectId),
-    queryFn: () => fetchProjectSprints(projectId),
+    queryFn: ({ signal }) => fetchProjectSprints(projectId, signal),
     enabled,
   });
 }
@@ -611,8 +611,8 @@ export function useCancelProjectSprint(projectId: string) {
 
 export function usePrepareProjectRoadmapPrompt(projectId: string) {
   return useMutation({
-    mutationFn: (snapshotId: string) =>
-      prepareProjectRoadmapPrompt(projectId, snapshotId),
+    mutationFn: (input: { snapshotId: string; roadmapDraft?: string }) =>
+      prepareProjectRoadmapPrompt(projectId, input),
   });
 }
 

@@ -3,7 +3,7 @@ import { InflightIcon } from "@/lib/design-system/icons";
 import { cn } from "@/lib/design-system/utils";
 import styles from "./EmptyState.module.css";
 
-export type EmptyStateVariant = "projects" | "cards" | "search" | "missions" | "media" | "permissions" | "error" | "readonly";
+export type EmptyStateVariant = "projects" | "cards" | "search" | "missions" | "media" | "permissions" | "documents" | "error" | "readonly";
 
 export type EmptyStateProps = {
   variant?: EmptyStateVariant;
@@ -23,6 +23,7 @@ const variantIcons: Record<EmptyStateVariant, ReactNode> = {
   missions: <InflightIcon name="flight" size={26} />,
   media: <InflightIcon name="image" size={26} />,
   permissions: <InflightIcon name="shield" size={26} />,
+  documents: <InflightIcon name="copy" size={26} />,
   error: <InflightIcon name="warning" size={26} />,
   readonly: <InflightIcon name="lock" size={26} />,
 };

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { ProjectDocumentPage } from "@/services/api/api-contracts";
 import { DocumentStatusBadge } from "./DocumentStatusBadge";
 import { VersionBadge } from "./VersionBadge";
@@ -9,22 +10,30 @@ type DocumentIndexProps = {
   selectedPageId?: string;
   onSelect(pageId: string): void;
   onCreate(): void;
+  onImport(): void;
   onMove(pageId: string, direction: "up" | "down"): void;
   reordering: boolean;
 };
 
-export function DocumentIndex({ onCreate, onMove, onSelect, pages, reordering, selectedPageId }: DocumentIndexProps) {
+export function DocumentIndex({ onCreate, onImport, onMove, onSelect, pages, reordering, selectedPageId }: DocumentIndexProps) {
   return (
     <aside className={styles.indexPanel}>
       <div className={styles.panelHeaderRow}>
         <div>
-          <h2 className={styles.panelTitle}>Indice</h2>
-          <p className={styles.panelDescription}>{pages.length} paginas persistidas</p>
+          <h2 className={styles.panelTitle}>Índice</h2>
+          <p className={styles.panelDescription}>{pages.length} páginas</p>
         </div>
-        <Button onClick={onCreate} size="sm" variant="primary">Nueva</Button>
+        <Button onClick={onCreate} size="sm" variant="primary">Nueva página</Button>
       </div>
       {pages.length === 0 ? (
-        <div className={styles.emptyIndex}>Crea la primera pagina documental real.</div>
+        <EmptyState
+          compact
+          description="Todavía no hay contenido para ordenar. Crea una página manual o importa un JSON validado."
+          primaryAction={<Button onClick={onCreate} size="sm" variant="primary">Crear página</Button>}
+          secondaryAction={<Button onClick={onImport} size="sm">Importar con IA</Button>}
+          title="Sin páginas en el índice"
+          variant="documents"
+        />
       ) : (
         <ol className={styles.pageList}>
           {pages.map((page, index) => (

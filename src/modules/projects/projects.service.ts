@@ -77,45 +77,51 @@ export type CreateProjectInput = {
   accessRoleIds?: string[];
 };
 
-export function fetchProjects() {
+export function fetchProjects(signal?: AbortSignal) {
   return apiRequest({
     path: "/projects",
     schema: projectListResponseSchema,
+    signal,
   });
 }
 
-export function fetchProject(projectId: string) {
+export function fetchProject(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectDetail>({
     path: `/projects/${projectId}`,
     schema: projectDetailSchema,
+    signal,
   });
 }
 
-export function fetchProjectReadiness(projectId: string) {
+export function fetchProjectReadiness(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectReadiness>({
     path: `/projects/${projectId}/readiness`,
     schema: projectReadinessSchema,
+    signal,
   });
 }
 
-export function fetchProjectDocumentation(projectId: string) {
+export function fetchProjectDocumentation(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectDocumentation>({
     path: `/projects/${projectId}/documentation`,
     schema: projectDocumentationSchema,
+    signal,
   });
 }
 
-export function fetchProjectDocumentPages(projectId: string) {
+export function fetchProjectDocumentPages(projectId: string, signal?: AbortSignal) {
   return apiRequest({
     path: `/projects/${projectId}/document-pages`,
     schema: projectDocumentPageListResponseSchema,
+    signal,
   });
 }
 
-export function fetchProjectContextSnapshots(projectId: string) {
+export function fetchProjectContextSnapshots(projectId: string, signal?: AbortSignal) {
   return apiRequest({
     path: `/projects/${projectId}/context-snapshots`,
     schema: projectContextSnapshotListResponseSchema,
+    signal,
   });
 }
 
@@ -165,24 +171,27 @@ export function commitProjectDocumentImport(
   });
 }
 
-export function fetchProjectRoadmap(projectId: string) {
+export function fetchProjectRoadmap(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectRoadmap>({
     path: `/projects/${projectId}/roadmap`,
     schema: projectRoadmapSchema,
+    signal,
   });
 }
 
-export function fetchProjectRoadmaps(projectId: string) {
+export function fetchProjectRoadmaps(projectId: string, signal?: AbortSignal) {
   return apiRequest({
     path: `/projects/${projectId}/roadmaps`,
     schema: versionedProjectRoadmapListResponseSchema,
+    signal,
   });
 }
 
-export function fetchProjectBacklog(projectId: string) {
+export function fetchProjectBacklog(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectBacklogListResponse>({
     path: `/projects/${projectId}/backlog`,
     schema: projectBacklogListResponseSchema,
+    signal,
   });
 }
 
@@ -198,6 +207,7 @@ export type ProjectActivityFilters = {
 export function fetchProjectActivity(
   projectId: string,
   filters: ProjectActivityFilters = {},
+  signal?: AbortSignal,
 ) {
   const searchParams = new URLSearchParams();
   if (filters.type) searchParams.set("type", filters.type);
@@ -211,13 +221,15 @@ export function fetchProjectActivity(
   return apiRequest<ProjectActivityResponse>({
     path: `/projects/${projectId}/activity${query ? `?${query}` : ""}`,
     schema: projectActivityResponseSchema,
+    signal,
   });
 }
 
-export function fetchProjectTeam(projectId: string) {
+export function fetchProjectTeam(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectTeamResponse>({
     path: `/projects/${projectId}/team`,
     schema: projectTeamResponseSchema,
+    signal,
   });
 }
 
@@ -311,12 +323,12 @@ export function commitBacklogImportFromRoadmap(
 
 export function prepareProjectRoadmapPrompt(
   projectId: string,
-  snapshotId: string,
+  input: { snapshotId: string; roadmapDraft?: string },
 ) {
   return apiRequest<ProjectRoadmapPromptResponse>({
     path: `/projects/${projectId}/prompts/roadmap`,
     method: "POST",
-    body: { snapshotId },
+    body: input,
     schema: projectRoadmapPromptResponseSchema,
   });
 }
@@ -447,17 +459,23 @@ export type ProjectSprintCreatePayload = {
   endDate?: string;
 };
 
-export function fetchProjectSprints(projectId: string) {
+export function fetchProjectSprints(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectSprintListResponse>({
     path: `/projects/${projectId}/sprints`,
     schema: projectSprintListResponseSchema,
+    signal,
   });
 }
 
-export function fetchProjectSprint(projectId: string, sprintId: string) {
+export function fetchProjectSprint(
+  projectId: string,
+  sprintId: string,
+  signal?: AbortSignal,
+) {
   return apiRequest<ProjectSprint>({
     path: `/projects/${projectId}/sprints/${sprintId}`,
     schema: projectSprintSchema,
+    signal,
   });
 }
 

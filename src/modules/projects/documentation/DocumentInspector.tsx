@@ -1,16 +1,58 @@
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { ProjectDocumentPage } from "@/services/api/api-contracts";
 import { DocumentStatusBadge } from "./DocumentStatusBadge";
 import { TraceabilityLink } from "./TraceabilityLink";
 import { VersionBadge } from "./VersionBadge";
 import styles from "./ProjectDocumentationPage.module.css";
 
-export function DocumentInspector({ page }: { page?: ProjectDocumentPage }) {
+const pageTypeLabels: Record<ProjectDocumentPage["pageType"], string> = {
+  OVERVIEW: "Descripción general",
+  OBJECTIVES: "Objetivos",
+  SCOPE: "Alcance",
+  TECHNOLOGIES: "Tecnologías",
+  REQUIREMENTS: "Requisitos",
+  ARCHITECTURE: "Arquitectura",
+  TEAM: "Equipo",
+  DEPENDENCIES: "Dependencias",
+  DELIVERABLES: "Entregables",
+  DELIVERY: "Entrega",
+  RISKS: "Riesgos",
+  DECISIONS: "Decisiones",
+  CUSTOM: "Personalizada",
+  NOTES: "Notas",
+};
+
+const sourceLabels: Record<ProjectDocumentPage["source"], string> = {
+  MANUAL: "Manual",
+  AI_IMPORT: "Importada con IA",
+};
+
+export function DocumentInspector({ hasPages, isCreating, page }: { hasPages: boolean; isCreating: boolean; page?: ProjectDocumentPage }) {
   if (!page) {
+    const title = isCreating
+      ? "Metadatos pendientes"
+      : hasPages
+        ? "Sin página seleccionada"
+        : "Sin documentación para inspeccionar";
+    const description = isCreating
+      ? "Guarda el borrador para generar versión, fuente, orden y trazabilidad auditable."
+      : hasPages
+        ? "Selecciona una página del índice para revisar estado, versión, fuente y trazabilidad."
+        : "Crea o importa una página para activar los metadatos del inspector.";
+
     return (
       <aside className={styles.inspectorPanel}>
         <Card>
-          <CardHeader title="Inspector" description="Selecciona o crea una pagina." />
+          <CardHeader title="Inspector" description="Metadatos y trazabilidad de la página." />
+          <CardBody>
+            <EmptyState
+              compact
+              description={description}
+              title={title}
+              variant={isCreating ? "readonly" : "documents"}
+            />
+          </CardBody>
         </Card>
       </aside>
     );
@@ -19,17 +61,17 @@ export function DocumentInspector({ page }: { page?: ProjectDocumentPage }) {
   return (
     <aside className={styles.inspectorPanel}>
       <Card>
-        <CardHeader title="Inspector" description="Metadata y trazabilidad de la pagina." />
+        <CardHeader title="Inspector" description="Metadatos y trazabilidad de la página." />
         <CardBody>
           <dl className={styles.metaGrid}>
             <dt>Estado</dt>
             <dd><DocumentStatusBadge status={page.status} /></dd>
-            <dt>Version</dt>
+            <dt>Versión</dt>
             <dd><VersionBadge version={page.version} /></dd>
             <dt>Tipo</dt>
-            <dd>{page.pageType}</dd>
+            <dd>{pageTypeLabels[page.pageType]}</dd>
             <dt>Fuente</dt>
-            <dd>{page.source}</dd>
+            <dd>{sourceLabels[page.source]}</dd>
             <dt>Slug</dt>
             <dd>{page.slug}</dd>
             <dt>Orden</dt>
@@ -40,7 +82,7 @@ export function DocumentInspector({ page }: { page?: ProjectDocumentPage }) {
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Trazabilidad" description="Campos estructurados de Loop 3." />
+        <CardHeader title="Trazabilidad" description="Hechos, supuestos, decisiones, riesgos y preguntas." />
         <CardBody>
           <TraceabilitySection items={page.facts} title="Hechos" />
           <TraceabilitySection items={page.assumptions} title="Supuestos" />

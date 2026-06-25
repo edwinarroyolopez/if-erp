@@ -53,6 +53,20 @@ export const projectKeys = {
     [...projectKeys.all, "activity", projectId, filters] as const,
   team: (projectId: string) =>
     [...projectKeys.all, "team", projectId] as const,
+  integrations: {
+    connectors: {
+      list: (projectId: string) =>
+        [...projectKeys.all, "integrations", "connectors", projectId] as const,
+      detail: (projectId: string, mirrorId: string) =>
+        [
+          ...projectKeys.all,
+          "integrations",
+          "connectors",
+          projectId,
+          mirrorId,
+        ] as const,
+    },
+  },
 };
 
 export const missionKeys = {

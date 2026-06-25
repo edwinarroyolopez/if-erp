@@ -161,7 +161,7 @@ test("resuelve el flujo movil lista a detalle y volver", async ({ browser }) => 
 
   await page.addInitScript(() => window.localStorage.clear());
   await installAccessFetchMock(page, { scenario: "access" });
-  await page.goto("http://127.0.0.1:3200/administration/access");
+  await page.goto("/administration/access");
 
   await page.getByRole("option", { name: /Developer/ }).click();
   await expect(page.getByRole("button", { name: "Volver a roles" })).toBeVisible();

@@ -7,7 +7,7 @@ import { fetchMediaBatches } from "./media-batches.service";
 export function useMediaBatches(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: mediaBatchKeys.list(organizationId),
-    queryFn: fetchMediaBatches,
+    queryFn: ({ signal }) => fetchMediaBatches(signal),
     enabled,
   });
 }

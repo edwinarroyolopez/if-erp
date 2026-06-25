@@ -21,34 +21,38 @@ const rolePermissionPayloadSchema = z.object({
   permissionKeys: z.array(z.string().min(1)),
 });
 
-export function fetchAccessPermissions() {
+export function fetchAccessPermissions(signal?: AbortSignal) {
   return apiRequest({
     path: "/permissions",
     schema: accessPermissionListResponseSchema,
+    signal,
   });
 }
 
-export function fetchAccessRoles() {
+export function fetchAccessRoles(signal?: AbortSignal) {
   return apiRequest({
     path: "/roles",
     schema: accessRoleListResponseSchema,
+    signal,
   });
 }
 
-export function fetchAccessAssignments() {
+export function fetchAccessAssignments(signal?: AbortSignal) {
   return apiRequest({
     path: "/role-assignments",
     schema: accessRoleAssignmentListResponseSchema,
+    signal,
   });
 }
 
-export function fetchAccessUsers(search?: string) {
+export function fetchAccessUsers(search?: string, signal?: AbortSignal) {
   const trimmedSearch = search?.trim();
   const query = trimmedSearch ? `?q=${encodeURIComponent(trimmedSearch)}` : "";
 
   return apiRequest({
     path: `/admin/users${query}`,
     schema: accessUserListResponseSchema,
+    signal,
   });
 }
 

@@ -12,7 +12,7 @@ const statusTone: Record<ProjectDocumentPageStatus, BadgeTone> = {
 
 const statusLabel: Record<ProjectDocumentPageStatus, string> = {
   DRAFT: "Borrador",
-  IN_REVIEW: "En revision",
+  IN_REVIEW: "En revisión",
   APPROVED: "Aprobada",
   SUPERSEDED: "Superada",
   ARCHIVED: "Archivada",

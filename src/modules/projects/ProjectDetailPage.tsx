@@ -1,5 +1,6 @@
 "use client";
 
+import { Building2, CalendarDays, Hash, KeyRound, Target, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,8 @@ import { getReasonCodeCopy } from "@/lib/errors/reason-code-copy";
 import type { BadgeTone } from "@/components/ui/badge";
 import type { ProjectReadiness } from "@/services/api/api-contracts";
 import { useProject, useProjectReadiness } from "./projects.hooks";
+import styles from "./ProjectDetailPage.module.css";
+import type { LucideIcon } from "lucide-react";
 
 const readinessLabels: Record<ProjectReadiness["status"], string> = {
   EMPTY: "Sin preparar",
@@ -32,58 +35,46 @@ const readinessLabels: Record<ProjectReadiness["status"], string> = {
 const hubNavigation = [
   {
     label: "Resumen",
-    description: "Estado operativo y preparacion del proyecto.",
     href: (id: string) => `/projects/${id}`,
     state: "Activo",
   },
   {
     label: "Documentación",
-    description: "Paginas documentales reales, versionadas y persistidas.",
     href: (id: string) => `/projects/${id}/documentation`,
     state: "Activo",
   },
   {
     label: "Roadmap",
-    description:
-      "Roadmap versionado activo con visual dinamico desde backend.",
     href: (id: string) => `/projects/${id}/roadmap`,
     state: "Activo",
   },
   {
     label: "Backlog",
-    description:
-      "Backlog real persistido desde roadmap activo y listo para sprint.",
     href: (id: string) => `/projects/${id}/backlog`,
     state: "Activo",
   },
   {
     label: "Scrum",
-    description:
-      "Sprints y board reales conectados a backlog READY.",
     href: (id: string) => `/projects/${id}/scrum`,
     state: "Activo",
   },
   {
     label: "Equipo",
-    description: "Equipo operativo y capacidad real para readiness final.",
     href: (id: string) => `/projects/${id}/team`,
     state: "Activo",
   },
   {
     label: "Conexiones",
-    description: "Ruta de contexto reservada para integraciones del proyecto.",
     href: (id: string) => `/projects/${id}/integrations`,
-    state: "Loop futuro",
+    state: "Activo",
   },
   {
     label: "Actividad",
-    description: "Timeline auditado real para trazabilidad visible.",
     href: (id: string) => `/projects/${id}/activity`,
     state: "Activo",
   },
   {
     label: "Configuración",
-    description: "Ruta de contexto reservada para parametros del proyecto.",
     href: (id: string) => `/projects/${id}/settings`,
     state: "Loop futuro",
   },
@@ -130,8 +121,14 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
     );
   }
 
+  const clientLabel =
+    project.projectKind === "CLIENT"
+      ? compactIdentifier(project.clientId, "Sin cliente")
+      : "No aplica";
+  const objective = project.objective ? cleanProjectObjective(project.objective) : null;
+
   return (
-    <div style={{ display: "grid", gap: "16px" }}>
+    <div className={styles.page}>
       <Card>
         <CardHeader
           action={
@@ -148,207 +145,257 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
           }
           title={`${project.key} · ${project.name}`}
         />
-        <CardBody>
-          <div style={{ display: "grid", gap: "16px" }}>
-            <section
-              aria-labelledby="project-summary-heading"
-              style={{ display: "grid", gap: "12px" }}
-            >
-              <h2 id="project-summary-heading" style={{ margin: 0 }}>
-                Resumen
-              </h2>
-              <div
-                style={{
-                  display: "grid",
-                  gap: "10px",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                }}
-              >
-                <SummaryItem label="Key" value={project.key} />
-                <SummaryItem
-                  label="Tipo"
-                  value={
-                    project.projectKind === "INTERNAL" ? "Interno" : "Cliente"
-                  }
-                />
-                <SummaryItem
-                  label="Cliente"
-                  value={
-                    project.projectKind === "CLIENT"
-                      ? (project.clientId ?? "Sin cliente asignado")
-                      : "No aplica"
-                  }
-                />
-                <SummaryItem
-                  label="Inicio"
-                  value={project.startDate ?? "Sin fecha"}
-                />
-                <SummaryItem
-                  label="Objetivo fecha"
-                  value={project.targetDate ?? "Sin fecha"}
-                />
-                <SummaryItem
-                  label="Actualizado"
-                  value={
-                    project.updatedAt
-                      ? new Date(project.updatedAt).toLocaleDateString("es")
-                      : "Sin registro"
-                  }
-                />
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                <Badge tone={getStatusTone(project.status)}>
-                  Estado {project.status}
-                </Badge>
-                <Badge tone={getStatusTone(project.health)}>
-                  Salud {project.health}
-                </Badge>
-                {readiness ? (
-                  <Badge tone={getReadinessTone(readiness.status)}>
-                    Preparación {readinessLabels[readiness.status]}
-                  </Badge>
-                ) : null}
-              </div>
-              {project.objective ? (
-                <p style={{ margin: 0 }}>
-                  <strong>Objetivo:</strong> {project.objective}
-                </p>
-              ) : null}
-              {project.healthReason ? (
-                <p style={{ margin: 0 }}>
-                  <strong>Razon de salud:</strong> {project.healthReason}
-                </p>
-              ) : null}
-            </section>
+      </Card>
 
-            <section
-              aria-labelledby="project-readiness-heading"
-              style={{ display: "grid", gap: "12px" }}
-            >
-              <h2 id="project-readiness-heading" style={{ margin: 0 }}>
-                Preparación
-              </h2>
-              {readiness ? (
-                <div style={{ display: "grid", gap: "12px" }}>
-                  <div style={{ display: "grid", gap: "6px" }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: "12px",
-                      }}
-                    >
-                      <strong>{readinessLabels[readiness.status]}</strong>
-                      <span>{readiness.progress}%</span>
+      <div className={styles.workspace}>
+        <aside className={styles.navigationColumn}>
+          <Card>
+            <CardHeader title="Navegación del proyecto" />
+            <CardBody className={styles.navigationBody}>
+              <nav aria-label="Navegación interna del proyecto">
+                <ul className={styles.navigationList}>
+                  {hubNavigation.map((item) => {
+                    const isCurrent = item.label === "Resumen";
+
+                    return (
+                      <li key={item.label}>
+                        <Link
+                          aria-current={isCurrent ? "page" : undefined}
+                          className={styles.navigationLink}
+                          href={item.href(project.id)}
+                        >
+                          <span>{item.label}</span>
+                          <Badge
+                            className={styles.navigationBadge}
+                            tone={
+                              item.state === "Activo" ? "info" : "neutral"
+                            }
+                          >
+                            {item.state}
+                          </Badge>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </CardBody>
+          </Card>
+        </aside>
+
+        <main className={styles.contentColumn}>
+          <Card>
+            <CardHeader
+              description="Estado operativo y preparación del proyecto."
+              title="Resumen"
+            />
+            <CardBody>
+              <section
+                aria-labelledby="project-summary-heading"
+                className={styles.section}
+              >
+                <h2 className={styles.visuallyHidden} id="project-summary-heading">
+                  Resumen
+                </h2>
+                {objective ? (
+                  <div className={styles.objectiveCard}>
+                    <div className={styles.objectiveIcon}>
+                      <Target aria-hidden="true" size={20} strokeWidth={1.8} />
                     </div>
-                    <div
-                      aria-label="Progreso de preparación"
-                      aria-valuemax={100}
-                      aria-valuemin={0}
-                      aria-valuenow={readiness.progress}
-                      role="progressbar"
-                      style={{
-                        background: "var(--ds-border)",
-                        borderRadius: "999px",
-                        height: "8px",
-                        overflow: "hidden",
-                      }}
-                    >
+                    <div className={styles.objectiveCopy}>
+                      <span className={styles.objectiveEyebrow}>Objetivo</span>
+                      <p>{objective}</p>
+                    </div>
+                  </div>
+                ) : null}
+                <div className={styles.summaryGrid}>
+                  <SummaryItem icon={KeyRound} label="Key" value={project.key} />
+                  <SummaryItem
+                    icon={Building2}
+                    label="Tipo"
+                    value={
+                      project.projectKind === "INTERNAL" ? "Interno" : "Cliente"
+                    }
+                  />
+                  <SummaryItem
+                    icon={UserRound}
+                    label="Cliente"
+                    title={project.clientId ?? undefined}
+                    value={clientLabel}
+                  />
+                  <SummaryItem
+                    icon={CalendarDays}
+                    label="Inicio"
+                    value={formatDate(project.startDate)}
+                  />
+                  <SummaryItem
+                    icon={Target}
+                    label="Objetivo fecha"
+                    value={formatDate(project.targetDate)}
+                  />
+                  <SummaryItem
+                    icon={Hash}
+                    label="Actualizado"
+                    value={formatDate(project.updatedAt, "Sin registro")}
+                  />
+                </div>
+                <div className={styles.badgeCluster}>
+                  <Badge tone={getStatusTone(project.status)}>
+                    Estado {project.status}
+                  </Badge>
+                  <Badge tone={getStatusTone(project.health)}>
+                    Salud {project.health}
+                  </Badge>
+                  {readiness ? (
+                    <Badge tone={getReadinessTone(readiness.status)}>
+                      Preparación {readinessLabels[readiness.status]}
+                    </Badge>
+                  ) : null}
+                </div>
+                {project.healthReason ? (
+                  <p className={styles.paragraph}>
+                    <strong>Razon de salud:</strong> {project.healthReason}
+                  </p>
+                ) : null}
+              </section>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              description="Señales completadas, bloqueos y próximo paso recomendado."
+              title="Preparación"
+            />
+            <CardBody>
+              <section
+                aria-labelledby="project-readiness-heading"
+                className={styles.section}
+              >
+                <h2 className={styles.visuallyHidden} id="project-readiness-heading">
+                  Preparación
+                </h2>
+                {readiness ? (
+                  <div className={styles.section}>
+                    <div className={styles.progressGroup}>
+                      <div className={styles.progressHeader}>
+                        <strong>{readinessLabels[readiness.status]}</strong>
+                        <span>{readiness.progress}%</span>
+                      </div>
                       <div
-                        style={{
-                          background: "var(--ds-primary)",
-                          height: "100%",
-                          width: `${readiness.progress}%`,
-                        }}
+                        aria-label="Progreso de preparación"
+                        aria-valuemax={100}
+                        aria-valuemin={0}
+                        aria-valuenow={readiness.progress}
+                        className={styles.progressTrack}
+                        role="progressbar"
+                      >
+                        <div
+                          className={styles.progressBar}
+                          style={{ width: `${readiness.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className={styles.readinessGrid}>
+                      <ReadinessList
+                        emptyText="Aun no hay señales completas."
+                        items={readiness.completedSignals}
+                        title="Señales completadas"
+                      />
+                      <ReadinessList
+                        emptyText="No hay bloqueos activos."
+                        items={readiness.blockingReasons}
+                        title="Bloqueos"
                       />
                     </div>
+                    {readiness.nextRecommendedAction ? (
+                      <p className={styles.paragraph}>
+                        <strong>Próximo paso:</strong>{" "}
+                        {readiness.nextRecommendedAction.message}
+                      </p>
+                    ) : (
+                      <p className={styles.paragraph}>
+                        <strong>Próximo paso:</strong> Proyecto listo para iniciar
+                        construcción.
+                      </p>
+                    )}
                   </div>
-                  <div
-                    style={{
-                      display: "grid",
-                      gap: "10px",
-                      gridTemplateColumns:
-                        "repeat(auto-fit, minmax(240px, 1fr))",
-                    }}
-                  >
-                    <ReadinessList
-                      emptyText="Aun no hay señales completas."
-                      items={readiness.completedSignals}
-                      title="Señales completadas"
-                    />
-                    <ReadinessList
-                      emptyText="No hay bloqueos activos."
-                      items={readiness.blockingReasons}
-                      title="Bloqueos"
-                    />
-                  </div>
-                  {readiness.nextRecommendedAction ? (
-                    <p style={{ margin: 0 }}>
-                      <strong>Próximo paso:</strong>{" "}
-                      {readiness.nextRecommendedAction.message}
-                    </p>
-                  ) : (
-                    <p style={{ margin: 0 }}>
-                      <strong>Próximo paso:</strong> Proyecto listo para iniciar
-                      construcción.
-                    </p>
-                  )}
-                </div>
-              ) : readinessQuery.isPending ? (
-                <p>Calculando preparación...</p>
-              ) : (
-                <p>
-                  No pudimos calcular preparación. Reintenta cargar el proyecto.
-                </p>
-              )}
-            </section>
-          </div>
-        </CardBody>
-      </Card>
-
-      <Card>
-        <CardHeader
-          description="Navegación local del proyecto; no agrega secciones al sidebar global."
-          title="Navegación del proyecto"
-        />
-        <CardBody>
-          <nav aria-label="Navegación interna del proyecto">
-            <List>
-              {hubNavigation.map((item) => (
-                <ListRow key={item.label}>
-                  <ListItemContent>
-                    <ListItemTitle>
-                      <Link href={item.href(project.id)}>{item.label}</Link>
-                    </ListItemTitle>
-                    <ListItemDescription>
-                      {item.description}
-                    </ListItemDescription>
-                  </ListItemContent>
-                  <Badge
-                    tone={
-                      item.state === "Activo" ? "info" : "neutral"
-                    }
-                  >
-                    {item.state}
-                  </Badge>
-                </ListRow>
-              ))}
-            </List>
-          </nav>
-        </CardBody>
-      </Card>
+                ) : readinessQuery.isPending ? (
+                  <p className={styles.paragraph}>Calculando preparación...</p>
+                ) : (
+                  <p className={styles.paragraph}>
+                    No pudimos calcular preparación. Reintenta cargar el proyecto.
+                  </p>
+                )}
+              </section>
+            </CardBody>
+          </Card>
+        </main>
+      </div>
     </div>
   );
 }
 
-function SummaryItem({ label, value }: { label: string; value: string }) {
+function SummaryItem({
+  icon: Icon,
+  label,
+  title,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  title?: string;
+  value: string;
+}) {
   return (
-    <p style={{ margin: 0 }}>
-      <span>{label}</span>
-      <br />
-      <strong>{value}</strong>
-    </p>
+    <div className={styles.summaryItem} title={title}>
+      <div className={styles.summaryIcon}>
+        <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
+      </div>
+      <div className={styles.summaryCopy}>
+        <span>{label}</span>
+        <strong>{value}</strong>
+      </div>
+    </div>
   );
+}
+
+function compactIdentifier(value: string | null | undefined, fallback: string) {
+  if (!value) {
+    return fallback;
+  }
+
+  return value.slice(0, 8);
+}
+
+function cleanProjectObjective(value: string) {
+  return value
+    .replace(/^---$/gm, "")
+    .replace(/#{1,6}\s*/g, "")
+    .replace(/\*\*/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatDate(value: string | null | undefined, fallback = "Sin fecha") {
+  if (!value) {
+    return fallback;
+  }
+
+  const [datePart] = value.split("T");
+  const normalizedDate = /^\d{4}-\d{2}-\d{2}$/.test(datePart)
+    ? `${datePart}T12:00:00`
+    : value;
+  const date = new Date(normalizedDate);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("es", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
 }
 
 function ReadinessList({

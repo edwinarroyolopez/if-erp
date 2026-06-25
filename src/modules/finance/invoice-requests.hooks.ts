@@ -7,7 +7,7 @@ import { fetchInvoiceRequests } from "./invoice-requests.service";
 export function useInvoiceRequests(organizationId: string, enabled: boolean) {
   return useQuery({
     queryKey: invoiceRequestKeys.list(organizationId),
-    queryFn: fetchInvoiceRequests,
+    queryFn: ({ signal }) => fetchInvoiceRequests(signal),
     enabled,
   });
 }

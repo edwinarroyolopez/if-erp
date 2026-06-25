@@ -10,6 +10,37 @@
   justify-content: space-between;
 }
 
+.headerContent,
+.headerActions {
+  display: grid;
+  gap: 12px;
+}
+
+.headerActions {
+  justify-items: end;
+}
+
+.breadcrumb {
+  align-items: center;
+  color: var(--ds-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  gap: 8px;
+}
+
+.breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover,
+.breadcrumb a:focus-visible {
+  color: var(--ds-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .header h1,
 .header p,
 .panelTitle,
@@ -25,6 +56,77 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.summaryGrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  margin: 4px 0 0;
+}
+
+.summaryGrid div {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.summaryGrid dt {
+  color: var(--ds-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.summaryGrid dd {
+  font-weight: 800;
+  margin: 2px 0 0;
+}
+
+.sectionNavigation {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 8px;
+}
+
+.sectionButton {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--ds-text-muted);
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  text-align: left;
+}
+
+.sectionButton span {
+  color: var(--ds-text);
+  font-weight: 800;
+}
+
+.sectionButton small {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.sectionButton:hover,
+.sectionButton:focus-visible {
+  background: var(--ds-surface-raised);
+  border-color: var(--ds-border-strong);
+}
+
+.sectionButton[aria-current="page"] {
+  background: var(--ds-surface-raised);
+  border-color: var(--ds-primary);
+  box-shadow: inset 4px 0 0 var(--ds-primary);
+  color: var(--ds-text);
 }
 
 .workspace {
@@ -66,8 +168,6 @@
 }
 
 .panelDescription,
-.emptyIndex,
-.emptyEditor,
 .pageButtonMeta,
 .traceabilitySection p {
   color: var(--ds-text-muted);
@@ -119,6 +219,11 @@
   border: 1px solid var(--ds-border);
   border-radius: 18px;
   padding: 16px;
+}
+
+.editorEmptyState {
+  min-height: 220px;
+  place-content: center;
 }
 
 .actionRow {
@@ -359,6 +464,15 @@
   .header,
   .editorHeader {
     display: grid;
+  }
+
+  .headerActions {
+    justify-items: stretch;
+  }
+
+  .summaryGrid,
+  .sectionNavigation {
+    grid-template-columns: 1fr;
   }
 
   .workspace {

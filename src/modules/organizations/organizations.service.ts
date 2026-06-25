@@ -5,10 +5,11 @@ import {
   organizationListResponseSchema,
 } from "@/services/api/api-contracts";
 
-export function fetchAccessibleOrganizations() {
+export function fetchAccessibleOrganizations(signal?: AbortSignal) {
   return apiRequest({
     path: "/organizations/me",
     schema: organizationListResponseSchema,
+    signal,
   });
 }
 

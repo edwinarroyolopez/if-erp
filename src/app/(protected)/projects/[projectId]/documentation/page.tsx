@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { DataPageState } from "@/components/data-page/DataPageState";
 import { ProjectDocumentationPage } from "@/modules/projects/documentation";
 
 export default async function Page({
@@ -7,5 +9,17 @@ export default async function Page({
 }) {
   const { projectId } = await params;
 
-  return <ProjectDocumentationPage projectId={projectId} />;
+  return (
+    <Suspense
+      fallback={
+        <DataPageState
+          description="Preparando la documentación del proyecto."
+          kind="loading"
+          title="Documentación"
+        />
+      }
+    >
+      <ProjectDocumentationPage projectId={projectId} />
+    </Suspense>
+  );
 }

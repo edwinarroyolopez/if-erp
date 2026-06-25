@@ -106,6 +106,7 @@ function buildProjectBuckets(cards: ScrumCardRecord[], projectId: string) {
     todo: [],
     inProgress: [],
     review: [],
+    blocked: [],
     done: [],
   });
 }

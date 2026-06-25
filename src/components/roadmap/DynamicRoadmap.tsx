@@ -40,7 +40,9 @@ export function DynamicRoadmap({
             {version.startDate} → {version.endDate}
           </span>
         </div>
-        <RoadmapDensityToggle density={density} onChange={setDensity} />
+        <div className={styles.roadmapControls}>
+          <RoadmapDensityToggle density={density} onChange={setDensity} />
+        </div>
       </header>
       <RoadmapLegend
         counts={{

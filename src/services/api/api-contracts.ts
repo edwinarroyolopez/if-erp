@@ -764,6 +764,7 @@ export const projectActivityEventTypeSchema = z.enum([
   "SPRINT_ITEMS_ADDED",
   "SPRINT_STARTED",
   "SPRINT_BOARD_MOVED",
+  "SPRINT_ITEM_REMOVED",
   "SPRINT_COMPLETED",
   "SPRINT_CANCELLED",
   "TEAM_MEMBER_CREATED",

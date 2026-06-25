@@ -20,6 +20,7 @@ export type InflightIconName =
   | "bell"
   | "play"
   | "copy"
+  | "eye"
   | "search"
   | "close"
   | "lock"
@@ -93,6 +94,8 @@ function renderIcon(name: InflightIconName) {
       return <path d="m8 5 11 7-11 7V5Z" fill="currentColor" />;
     case "copy":
       return <><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="1.8" /><path d="M16 8V4H4v12h4" stroke="currentColor" strokeWidth="1.8" /></>;
+    case "eye":
+      return <><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.8" /></>;
     case "search":
       return <><circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" /><path d="m16 16 5 5" stroke="currentColor" strokeWidth="1.8" /></>;
     case "close":

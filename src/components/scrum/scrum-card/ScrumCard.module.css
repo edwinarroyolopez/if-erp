@@ -52,6 +52,12 @@
   flex-wrap: wrap;
 }
 
+.headerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .copy {
   display: grid;
   gap: 8px;
@@ -84,9 +90,9 @@
   border-top: 1px solid var(--ds-border);
 }
 
+.detailButton,
 .dragHandle {
   min-height: 32px;
-  padding: 0 10px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -102,19 +108,36 @@
     box-shadow var(--ds-motion-duration-fast) var(--ds-motion-ease-standard);
 }
 
+.detailButton {
+  width: 32px;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dragHandle {
+  padding: 0 10px;
+}
+
+.detailButton:hover,
 .dragHandle:hover {
   background: var(--ds-surface-hover);
   border-color: var(--ds-border-strong);
 }
 
+.detailButton:focus-visible,
 .dragHandle:focus-visible {
   outline: none;
   box-shadow: var(--ds-focus-ring);
 }
 
+.detailButton:active,
+.dragHandle:active {
+  transform: scale(var(--ds-motion-scale-press));
+}
+
 .dragHandle:active {
   cursor: grabbing;
-  transform: scale(var(--ds-motion-scale-press));
 }
 
 .dragGrip {
@@ -141,12 +164,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
+  .detailButton,
   .dragHandle {
     transition: none;
   }
 
   .card:hover,
   .card[data-dragging="true"],
+  .detailButton:active,
   .dragHandle:active {
     transform: none;
   }

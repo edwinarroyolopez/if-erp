@@ -52,6 +52,51 @@
   gap: 8px;
 }
 
+.sectionNavigation {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 18px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 8px;
+}
+
+.sectionButton {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--ds-text-muted);
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  text-align: left;
+}
+
+.sectionButton span {
+  color: var(--ds-text);
+  font-weight: 800;
+}
+
+.sectionButton small {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.sectionButton:hover,
+.sectionButton:focus-visible {
+  background: var(--ds-surface-raised);
+  border-color: var(--ds-border-strong);
+}
+
+.sectionButton[aria-current="page"] {
+  background: var(--ds-surface-raised);
+  border-color: var(--ds-primary);
+  box-shadow: inset 4px 0 0 var(--ds-primary);
+  color: var(--ds-text);
+}
+
 .issues,
 .preview {
   background: var(--ds-surface-raised);
@@ -69,5 +114,9 @@
 @media (max-width: 760px) {
   .header {
     display: grid;
+  }
+
+  .sectionNavigation {
+    grid-template-columns: 1fr;
   }
 }

@@ -7,7 +7,9 @@ export function RoadmapCard({ epic }: { epic: Record<string, unknown> }) {
       <span>
         {typeof epic.expectedOutcome === "string"
           ? epic.expectedOutcome
-          : "Outcome pendiente"}
+          : typeof epic.objective === "string"
+            ? epic.objective
+            : "Outcome pendiente"}
       </span>
     </div>
   );

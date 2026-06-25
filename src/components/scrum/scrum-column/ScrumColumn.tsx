@@ -5,7 +5,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { getScrumColumnDropId } from "@/components/scrum/dnd";
 import { SortableScrumCard } from "@/components/scrum/scrum-card";
-import type { ScrumCardRecord, ScrumStatus } from "@/components/scrum/types";
+import type { ScrumCardRecord, ScrumStatus, ScrumStatusOption } from "@/components/scrum/types";
 import styles from "./ScrumColumn.module.css";
 
 type ScrumColumnProps = {
@@ -14,12 +14,14 @@ type ScrumColumnProps = {
   status: ScrumStatus;
   cards: ScrumCardRecord[];
   onStatusChange: (cardId: string, status: ScrumStatus) => void;
+  onViewCard?: (card: ScrumCardRecord) => void;
   onHandleKeyDown: (event: KeyboardEvent<HTMLButtonElement>, card: ScrumCardRecord) => void;
   activeTarget?: boolean;
   keyboardPreview?: { cardId: string; status: ScrumStatus; index: number } | null;
+  statusOptions?: ScrumStatusOption[];
 };
 
-export function ScrumColumn({ activeTarget = false, cards, description, keyboardPreview, onHandleKeyDown, onStatusChange, status, title }: ScrumColumnProps) {
+export function ScrumColumn({ activeTarget = false, cards, description, keyboardPreview, onHandleKeyDown, onStatusChange, onViewCard, status, statusOptions, title }: ScrumColumnProps) {
   const { isOver, setNodeRef } = useDroppable({
     id: getScrumColumnDropId(status),
     data: { status, type: "column" },
@@ -27,7 +29,7 @@ export function ScrumColumn({ activeTarget = false, cards, description, keyboard
   const indicatorIndex = keyboardPreview?.status === status ? keyboardPreview.index : null;
 
   return (
-    <section className={styles.column} data-active={activeTarget || isOver} data-status={status} ref={setNodeRef}>
+    <section className={styles.column} data-active={activeTarget || isOver} data-status={status} data-testid={`scrum-column-${status}`} ref={setNodeRef}>
       <div className={styles.header}>
         <div>
           <h3 className={styles.title}>{title}</h3>
@@ -43,7 +45,14 @@ export function ScrumColumn({ activeTarget = false, cards, description, keyboard
           {cards.length ? (
             cards.map((card, index) => (
               <div className={styles.cardSlot} key={card.id}>
-                <SortableScrumCard card={card} onHandleKeyDown={onHandleKeyDown} onStatusChange={onStatusChange} selected={keyboardPreview?.cardId === card.id} />
+                <SortableScrumCard
+                  card={card}
+                  onHandleKeyDown={onHandleKeyDown}
+                  onStatusChange={onStatusChange}
+                  onViewCard={onViewCard}
+                  selected={keyboardPreview?.cardId === card.id}
+                  statusOptions={statusOptions}
+                />
                 {indicatorIndex === index + 1 ? <div className={styles.dropIndicator}>Insercion actual</div> : null}
               </div>
             ))

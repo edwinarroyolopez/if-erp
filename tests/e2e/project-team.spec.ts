@@ -7,8 +7,13 @@ test("team gestiona miembros, capacidad y readiness final", async ({ page }) => 
 
   await page.goto("/projects/project-1/team");
   await expect(page.getByRole("heading", { name: "Equipo · ATLAS-001" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Crear equipo/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /Ver equipo/ }).click();
   await expect(page.getByText("Sin equipo operativo")).toBeVisible();
   await expect(page.getByText("MINIMUM_TEAM_AND_CAPACITY_REQUIRED")).toBeVisible();
+
+  await page.getByRole("button", { name: /Crear equipo/ }).click();
 
   await page.getByLabel("Nombre").first().fill("Ada Lovelace");
   await page.getByLabel("Email opcional").fill("ada@test.dev");
@@ -42,11 +47,50 @@ test("team gestiona miembros, capacidad y readiness final", async ({ page }) => 
   await expect(page.getByText("READY_TO_START", { exact: true })).toBeVisible();
 });
 
+test("team genera prompt e inserta equipo desde JSON IA", async ({ page }) => {
+  await installTeamFetchMock(page);
+
+  await page.goto("/projects/project-1/team");
+  await page.getByLabel("Cargo 1").fill("Backend Developer");
+  await page.getByLabel("Cantidad 1").fill("2");
+  await page.getByRole("button", { name: "Generar prompt" }).click();
+
+  await expect(page.getByLabel("Prompt para IA externa")).toHaveValue(/2 x Backend Developer/);
+  await expect(page.getByLabel("Prompt para IA externa")).toHaveValue(/members/);
+  await expect(page.getByLabel("Prompt para IA externa")).toHaveValue(/email debe contener solo la direccion de correo/);
+  await expect(page.getByLabel("Prompt para IA externa")).toHaveValue(/No uses enlaces, mailto, HTML, corchetes ni parentesis en email/);
+
+  await page.getByLabel("JSON devuelto por IA").fill(JSON.stringify({
+    members: [
+      {
+        displayName: "Grace Hopper",
+        email: "grace.hopper@example.com",
+        role: "ENGINEER",
+        capacity: 20,
+        status: "ACTIVE",
+      },
+      {
+        displayName: "Katherine Johnson",
+        email: "katherine.johnson@example.com",
+        role: "ENGINEER",
+        capacity: 20,
+        status: "ACTIVE",
+      },
+    ],
+  }));
+  await page.getByRole("button", { name: "Validar e insertar equipo" }).click();
+
+  await expect(page.getByText("Equipo generado insertado")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Grace Hopper" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Katherine Johnson" })).toBeVisible();
+  await expect(page.getByText("2 miembros · 40 h/semana activas")).toBeVisible();
+});
+
 test("project hub enlaza team real y 403 muestra permiso denegado", async ({ page }) => {
   await installTeamFetchMock(page);
 
   await page.goto("/projects/project-1");
-  await expect(page.getByText("Equipo operativo y capacidad real para readiness final.")).toBeVisible();
+  await expect(page.getByText("Estado operativo y preparación del proyecto.")).toBeVisible();
   await expect(page.getByRole("link", { name: /Equipo/ })).toBeVisible();
 
   await page.getByRole("link", { name: /Equipo/ }).click();

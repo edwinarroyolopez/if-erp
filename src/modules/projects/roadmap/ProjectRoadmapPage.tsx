@@ -25,6 +25,21 @@ import {
 } from "../projects.hooks";
 import styles from "./ProjectRoadmapPage.module.css";
 
+const roadmapSections = [
+  {
+    id: "roadmap",
+    label: "Roadmap",
+    description: "Ver la carretera activa del proyecto.",
+  },
+  {
+    id: "create",
+    label: "Crear roadmap",
+    description: "Importar JSON desde un snapshot aprobado.",
+  },
+] as const;
+
+type RoadmapSection = (typeof roadmapSections)[number]["id"];
+
 export function ProjectRoadmapPage({ projectId }: { projectId: string }) {
   const router = useRouter();
   const projectQuery = useProject(projectId, true);
@@ -44,6 +59,8 @@ export function ProjectRoadmapPage({ projectId }: { projectId: string }) {
   const [previewSourceJson, setPreviewSourceJson] = useState<string | null>(
     null,
   );
+  const [selectedSection, setSelectedSection] =
+    useState<RoadmapSection>("roadmap");
   const [issues, setIssues] = useState<ProjectRoadmapImportIssue[]>([]);
   const [feedback, setFeedback] = useState<{
     tone: "success" | "danger" | "info";
@@ -93,6 +110,9 @@ export function ProjectRoadmapPage({ projectId }: { projectId: string }) {
   const activeRoadmap =
     roadmaps.find((roadmap) => roadmap.activeVersion) ?? roadmaps[0];
   const activeVersion = activeRoadmap?.activeVersion;
+  const activeSection: RoadmapSection = activeVersion
+    ? selectedSection
+    : "create";
   const selectedSnapshot =
     snapshots.find((snapshot) => snapshot.id === selectedSnapshotId) ??
     snapshots[0];
@@ -208,139 +228,158 @@ export function ProjectRoadmapPage({ projectId }: { projectId: string }) {
         />
       ) : null}
 
-      <Card>
-        <CardHeader
-          title="Import roadmap desde snapshot"
-          description="Selecciona snapshot, genera prompt, pega JSON externo, preview y commit versionado."
-        />
-        <CardBody>
-          <div className={styles.importGrid}>
-            <label>
-              Snapshot
-              <select
-                disabled={snapshots.length === 0}
-                onChange={(event) => setSelectedSnapshotId(event.target.value)}
-                value={selectedSnapshot?.id ?? ""}
-              >
-                {snapshots.map((snapshot) => (
-                  <option key={snapshot.id} value={snapshot.id}>
-                    {snapshot.snapshotKey} ·{" "}
-                    {snapshot.approvedDocumentationHash.slice(0, 12)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {snapshots.length === 0 ? (
-              <InlineFeedback
-                compact
-                description="Crea un snapshot de contexto desde documentacion aprobada antes de roadmap."
-                title="Snapshot requerido"
-                tone="info"
-              />
-            ) : null}
-            <label>
-              Borrador de roadmap opcional
-              <textarea
-                aria-label="Borrador roadmap opcional"
-                maxLength={60000}
-                onChange={(event) => setRoadmapDraft(event.target.value)}
-                placeholder="Pega aqui un borrador, notas o roadmap 30/90/180/365 para enriquecer el prompt. No pegues secretos, tokens ni credenciales. Las paginas aprobadas siguen siendo la fuente trazable."
-                rows={8}
-                value={roadmapDraft}
-              />
-            </label>
-            <div className={styles.actions}>
-              <Button
-                disabled={!selectedSnapshot}
-                loading={promptMutation.isPending}
-                onClick={preparePrompt}
-                variant="primary"
-              >
-                Generar prompt roadmap
-              </Button>
-              <Button
-                disabled={!promptPanel}
-                onClick={() =>
-                  promptPanel &&
-                  navigator.clipboard.writeText(promptPanel.prompt)
-                }
-              >
-                Copiar prompt
-              </Button>
-            </div>
-            {promptPanel ? (
-              <textarea
-                aria-label="Prompt roadmap completo"
-                readOnly
-                rows={8}
-                value={promptPanel.prompt}
-              />
-            ) : null}
-            <label>
-              JSON roadmap externo
-              <textarea
-                onChange={(event) => {
-                  setRoadmapJson(event.target.value);
-                  if (
-                    previewSourceJson &&
-                    event.target.value !== previewSourceJson
-                  )
-                    setIssues([
-                      {
-                        path: "$",
-                        message: "JSON cambio despues del preview.",
-                      },
-                    ]);
-                }}
-                rows={10}
-                value={roadmapJson}
-              />
-            </label>
-            <div className={styles.actions}>
-              <Button
-                disabled={!roadmapJson.trim()}
-                loading={previewMutation.isPending}
-                onClick={previewImport}
-                variant="primary"
-              >
-                Preview roadmap
-              </Button>
-              <Button
-                disabled={!canCommit}
-                loading={commitMutation.isPending}
-                onClick={commitImport}
-              >
-                Commit version
-              </Button>
-              <Button
-                disabled={!activeRoadmap?.latestVersionId}
-                loading={activateMutation.isPending}
-                onClick={activateLatest}
-              >
-                Activar roadmap
-              </Button>
-            </div>
-            {issues.length > 0 ? (
-              <div className={styles.issues}>
-                {issues.map((issue) => (
-                  <p key={`${issue.path}-${issue.message}`}>
-                    <code>{issue.path}</code> {issue.message}
-                  </p>
-                ))}
-              </div>
-            ) : null}
-            {preview ? (
-              <div className={styles.preview}>
-                Preview: {preview.summary.milestones} milestones ·{" "}
-                {preview.summary.epics} epics ·{" "}
-                {preview.summary.backlogCandidates} candidatos backlog
-              </div>
-            ) : null}
-          </div>
-        </CardBody>
-      </Card>
+      {activeVersion ? (
+        <nav className={styles.sectionNavigation} aria-label="Roadmap">
+          {roadmapSections.map((section) => (
+            <button
+              aria-current={activeSection === section.id ? "page" : undefined}
+              className={styles.sectionButton}
+              key={section.id}
+              onClick={() => setSelectedSection(section.id)}
+              type="button"
+            >
+              <span>{section.label}</span>
+              <small>{section.description}</small>
+            </button>
+          ))}
+        </nav>
+      ) : null}
 
-      <DynamicRoadmap version={activeVersion} />
+      {activeSection === "roadmap" ? (
+        <DynamicRoadmap version={activeVersion} />
+      ) : (
+        <Card>
+          <CardHeader
+            title="Import roadmap desde snapshot"
+            description="Selecciona snapshot, genera prompt, pega JSON externo, preview y commit versionado."
+          />
+          <CardBody>
+            <div className={styles.importGrid}>
+              <label>
+                Snapshot
+                <select
+                  disabled={snapshots.length === 0}
+                  onChange={(event) => setSelectedSnapshotId(event.target.value)}
+                  value={selectedSnapshot?.id ?? ""}
+                >
+                  {snapshots.map((snapshot) => (
+                    <option key={snapshot.id} value={snapshot.id}>
+                      {snapshot.snapshotKey} ·{" "}
+                      {snapshot.approvedDocumentationHash.slice(0, 12)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {snapshots.length === 0 ? (
+                <InlineFeedback
+                  compact
+                  description="Crea un snapshot de contexto desde documentacion aprobada antes de roadmap."
+                  title="Snapshot requerido"
+                  tone="info"
+                />
+              ) : null}
+              <label>
+                Borrador de roadmap opcional
+                <textarea
+                  aria-label="Borrador roadmap opcional"
+                  maxLength={60000}
+                  onChange={(event) => setRoadmapDraft(event.target.value)}
+                  placeholder="Pega aqui un borrador, notas o roadmap 30/90/180/365 para enriquecer el prompt. No pegues secretos, tokens ni credenciales. Las paginas aprobadas siguen siendo la fuente trazable."
+                  rows={8}
+                  value={roadmapDraft}
+                />
+              </label>
+              <div className={styles.actions}>
+                <Button
+                  disabled={!selectedSnapshot}
+                  loading={promptMutation.isPending}
+                  onClick={preparePrompt}
+                  variant="primary"
+                >
+                  Generar prompt roadmap
+                </Button>
+                <Button
+                  disabled={!promptPanel}
+                  onClick={() =>
+                    promptPanel &&
+                    navigator.clipboard.writeText(promptPanel.prompt)
+                  }
+                >
+                  Copiar prompt
+                </Button>
+              </div>
+              {promptPanel ? (
+                <textarea
+                  aria-label="Prompt roadmap completo"
+                  readOnly
+                  rows={8}
+                  value={promptPanel.prompt}
+                />
+              ) : null}
+              <label>
+                JSON roadmap externo
+                <textarea
+                  onChange={(event) => {
+                    setRoadmapJson(event.target.value);
+                    if (
+                      previewSourceJson &&
+                      event.target.value !== previewSourceJson
+                    )
+                      setIssues([
+                        {
+                          path: "$",
+                          message: "JSON cambio despues del preview.",
+                        },
+                      ]);
+                  }}
+                  rows={10}
+                  value={roadmapJson}
+                />
+              </label>
+              <div className={styles.actions}>
+                <Button
+                  disabled={!roadmapJson.trim()}
+                  loading={previewMutation.isPending}
+                  onClick={previewImport}
+                  variant="primary"
+                >
+                  Preview roadmap
+                </Button>
+                <Button
+                  disabled={!canCommit}
+                  loading={commitMutation.isPending}
+                  onClick={commitImport}
+                >
+                  Commit version
+                </Button>
+                <Button
+                  disabled={!activeRoadmap?.latestVersionId}
+                  loading={activateMutation.isPending}
+                  onClick={activateLatest}
+                >
+                  Activar roadmap
+                </Button>
+              </div>
+              {issues.length > 0 ? (
+                <div className={styles.issues}>
+                  {issues.map((issue) => (
+                    <p key={`${issue.path}-${issue.message}`}>
+                      <code>{issue.path}</code> {issue.message}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              {preview ? (
+                <div className={styles.preview}>
+                  Preview: {preview.summary.milestones} milestones ·{" "}
+                  {preview.summary.epics} epics ·{" "}
+                  {preview.summary.backlogCandidates} candidatos backlog
+                </div>
+              ) : null}
+            </div>
+          </CardBody>
+        </Card>
+      )}
     </div>
   );
 }

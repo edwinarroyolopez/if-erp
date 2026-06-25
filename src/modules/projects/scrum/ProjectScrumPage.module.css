@@ -57,14 +57,111 @@
   padding: 10px 12px;
 }
 
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--ds-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-primary) 22%, transparent);
+  outline: none;
+}
+
+.emptyAction,
+.planningSummary {
+  background: color-mix(in srgb, var(--ds-surface) 72%, transparent);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+
+.emptyAction strong,
+.emptyAction p,
+.planningSummary strong,
+.planningSummary span,
+.planningSummary small {
+  margin: 0;
+}
+
+.emptyAction p,
+.planningSummary span,
+.planningSummary small {
+  color: var(--ds-text-muted);
+}
+
+.planningSummary strong {
+  font-size: 1rem;
+}
+
+.backlogToolbar,
+.prepareHeader,
+.prepareItem {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.backlogToolbar {
+  color: var(--ds-text-muted);
+  font-size: 0.9rem;
+}
+
+.backlogToolbar div {
+  display: flex;
+  gap: 8px;
+}
+
+.prepareList {
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.prepareHeader span,
+.prepareItem small {
+  color: var(--ds-text-muted);
+}
+
+.prepareItem {
+  background: color-mix(in srgb, var(--ds-surface) 78%, transparent);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.prepareItem > span {
+  display: grid;
+  gap: 3px;
+}
+
 .readyItem {
   align-items: start;
   border: 1px solid var(--ds-border);
   border-radius: 12px;
+  cursor: pointer;
   display: grid;
   gap: 4px;
   grid-template-columns: auto 1fr;
   padding: 10px;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.readyItem:hover {
+  border-color: color-mix(in srgb, var(--ds-primary) 42%, var(--ds-border));
+  transform: translateY(-1px);
+}
+
+.readyItem:focus-within {
+  border-color: var(--ds-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-primary) 18%, transparent);
+}
+
+.readyItemSelected {
+  background: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface));
+  border-color: var(--ds-primary);
 }
 
 .readyItem strong,
@@ -91,6 +188,18 @@
   cursor: pointer;
   padding: 10px;
   text-align: left;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.sprintButton:hover {
+  border-color: color-mix(in srgb, var(--ds-primary) 42%, var(--ds-border));
+  transform: translateY(-1px);
+}
+
+.sprintButton:focus-visible {
+  border-color: var(--ds-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-primary) 18%, transparent);
+  outline: none;
 }
 
 .sprintButtonActive {
@@ -128,6 +237,18 @@
   padding: 12px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .readyItem,
+  .sprintButton {
+    transition: none;
+  }
+
+  .readyItem:hover,
+  .sprintButton:hover {
+    transform: none;
+  }
+}
+
 .card strong,
 .card p {
   margin: 0;
@@ -137,6 +258,53 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.sharedBoard {
+  min-width: 0;
+}
+
+.sharedBoard[data-sprint-status="PLANNING"] {
+  opacity: 0.92;
+}
+
+.detailBody,
+.detailSection {
+  display: grid;
+  gap: 14px;
+}
+
+.detailSection {
+  background: color-mix(in srgb, var(--ds-surface) 76%, transparent);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.detailSection span,
+.detailMetric span {
+  color: var(--ds-text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.detailSection p,
+.detailSection ul {
+  margin: 0;
+}
+
+.detailGrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.detailMetric {
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  display: grid;
+  gap: 5px;
+  padding: 12px;
 }
 
 .status {
@@ -150,6 +318,22 @@
 
 @media (max-width: 920px) {
   .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detailGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .backlogToolbar,
+  .prepareItem {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .detailGrid {
     grid-template-columns: 1fr;
   }
 }

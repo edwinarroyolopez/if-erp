@@ -38,6 +38,7 @@ import {
   previewBacklogImportFromRoadmap,
   previewProjectDocumentImport,
   previewProjectRoadmapImport,
+  removeProjectSprintItem,
   reorderProjectDocumentPages,
   reorderProjectBacklogItems,
   startProjectSprint,
@@ -581,6 +582,25 @@ export function useMoveProjectSprintItem(projectId: string) {
         order,
         expectedVersion,
       }),
+    onSuccess: async () => {
+      await invalidateSprintQueries(queryClient, projectId);
+    },
+  });
+}
+
+export function useRemoveProjectSprintItem(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      sprintId,
+      itemId,
+      expectedVersion,
+    }: {
+      sprintId: string;
+      itemId: string;
+      expectedVersion: number;
+    }) => removeProjectSprintItem(projectId, sprintId, { itemId, expectedVersion }),
     onSuccess: async () => {
       await invalidateSprintQueries(queryClient, projectId);
     },

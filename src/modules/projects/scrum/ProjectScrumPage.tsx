@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import { DataPageState } from "@/components/data-page/DataPageState";
 import { InlineFeedback } from "@/components/feedback/inline-feedback";
 import { PermissionDeniedState } from "@/components/permissions/PermissionDeniedState";
+import { ScrumBoard as SharedScrumBoard } from "@/components/scrum/scrum-board/ScrumBoard";
+import type { ScrumBoardColumn, ScrumCardRecord, ScrumPriority, ScrumStatus, ScrumStatusOption } from "@/components/scrum/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Modal, ModalBody, ModalCloseButton, ModalContent, ModalHeader, ModalOverlay } from "@/components/ui/modal";
 import { useAuthMe } from "@/modules/auth/auth.hooks";
 import { isApiError } from "@/services/api/api-error";
 import type {
@@ -27,16 +30,9 @@ import {
   useProjectSprints,
   useProjects,
   useStartProjectSprint,
+  useUpdateProjectBacklogItem,
 } from "../projects.hooks";
 import styles from "./ProjectScrumPage.module.css";
-
-const boardStatuses: ProjectSprintBoardStatus[] = [
-  "TO_DO",
-  "IN_PROGRESS",
-  "REVIEW",
-  "BLOCKED",
-  "DONE",
-];
 
 const boardLabels: Record<ProjectSprintBoardStatus, string> = {
   TO_DO: "To Do",
@@ -45,6 +41,14 @@ const boardLabels: Record<ProjectSprintBoardStatus, string> = {
   BLOCKED: "Blocked",
   DONE: "Done",
 };
+
+const sprintStatusOptions: ScrumStatusOption[] = [
+  { value: "todo", label: "To Do", description: "Trabajo comprometido y listo para iniciar." },
+  { value: "inProgress", label: "In Progress", description: "Ejecucion activa del sprint." },
+  { value: "review", label: "Review", description: "Validacion funcional o tecnica." },
+  { value: "blocked", label: "Blocked", description: "Trabajo detenido por dependencia o bloqueo." },
+  { value: "done", label: "Done", description: "Trabajo terminado dentro del sprint." },
+];
 
 export function ProjectScrumPage({ projectId }: { projectId?: string }) {
   const router = useRouter();
@@ -57,12 +61,14 @@ export function ProjectScrumPage({ projectId }: { projectId?: string }) {
   const sprintsQuery = useProjectSprints(selectedProjectId, Boolean(selectedProjectId));
   const createSprintMutation = useCreateProjectSprint(selectedProjectId);
   const addItemsMutation = useAddProjectSprintItems(selectedProjectId);
+  const updateBacklogMutation = useUpdateProjectBacklogItem(selectedProjectId);
   const startSprintMutation = useStartProjectSprint(selectedProjectId);
   const moveItemMutation = useMoveProjectSprintItem(selectedProjectId);
   const completeSprintMutation = useCompleteProjectSprint(selectedProjectId);
   const cancelSprintMutation = useCancelProjectSprint(selectedProjectId);
   const [selectedSprintId, setSelectedSprintId] = useState<string>("");
   const [selectedBacklogIds, setSelectedBacklogIds] = useState<string[]>([]);
+  const [detailCardId, setDetailCardId] = useState<string | null>(null);
   const [name, setName] = useState("Sprint operativo");
   const [goal, setGoal] = useState("Conectar backlog real al board persistido");
   const [feedback, setFeedback] = useState<{
@@ -121,8 +127,17 @@ export function ProjectScrumPage({ projectId }: { projectId?: string }) {
   const sprints = sprintsQuery.data.items;
   const selectedSprint = resolveSelectedSprint(sprints, selectedSprintId);
   const readyBacklog = backlogQuery.data.items.filter((item) => item.status === "READY");
+  const preparableBacklog = backlogQuery.data.items.filter((item) => item.status === "UNREFINED");
   const nonReadyCount = backlogQuery.data.items.filter((item) => item.status !== "READY").length;
   const activeSprint = sprints.find((sprint) => sprint.status === "ACTIVE");
+  const detailSprintItem = detailCardId && selectedSprint ? selectedSprint.items.find((item) => item.id === detailCardId) ?? null : null;
+  const detailBacklogItem = detailSprintItem ? backlogQuery.data.items.find((item) => item.id === detailSprintItem.backlogItemId) ?? null : null;
+  const selectedSprintItemCount = selectedSprint?.items.length ?? 0;
+  const canOpenSelectedSprint =
+    Boolean(selectedSprint) &&
+    selectedSprint?.status === "PLANNING" &&
+    selectedSprintItemCount > 0 &&
+    (!activeSprint || activeSprint.id === selectedSprint.id);
 
   function createSprint() {
     createSprintMutation.mutate(
@@ -152,10 +167,26 @@ export function ProjectScrumPage({ projectId }: { projectId?: string }) {
     );
   }
 
+  function markBacklogReady(item: ProjectBacklogItem) {
+    updateBacklogMutation.mutate(
+      {
+        itemId: item.id,
+        payload: { expectedVersion: item.version, status: "READY" },
+      },
+      {
+        onSuccess: (updatedItem) => {
+          setSelectedBacklogIds(Array.from(new Set([...selectedBacklogIds, updatedItem.id])));
+          setFeedback({ tone: "success", title: "Card lista para sprint", description: `${updatedItem.title} ahora puede agregarse.` });
+        },
+        onError: (error) => setFeedback(toFeedback(error, "No se pudo marcar READY.")),
+      },
+    );
+  }
+
   function startSprint(sprint: ProjectSprint) {
     startSprintMutation.mutate(sprint.id, {
-      onSuccess: () => setFeedback({ tone: "success", title: "Sprint iniciado" }),
-      onError: (error) => setFeedback(toFeedback(error, "No se pudo iniciar sprint.")),
+      onSuccess: () => setFeedback({ tone: "success", title: "Sprint abierto", description: "El board queda activo para mover cards." }),
+      onError: (error) => setFeedback(toFeedback(error, "No se pudo abrir sprint.")),
     });
   }
 
@@ -173,21 +204,39 @@ export function ProjectScrumPage({ projectId }: { projectId?: string }) {
     });
   }
 
-  function moveItem(item: ProjectSprintItem, toStatus: ProjectSprintBoardStatus, order = 0) {
-    if (!selectedSprint) return;
+  function moveCard(cardId: string, toStatus: ScrumStatus, order = 0) {
+    if (!selectedSprint) {
+      return { ok: false, title: "Sprint no disponible", text: "Selecciona un sprint antes de mover cards.", tone: "warning" as const };
+    }
+    if (selectedSprint.status !== "ACTIVE") {
+      return { ok: false, title: "Sprint no abierto", text: "Abre el sprint para mover cards en el board.", tone: "warning" as const };
+    }
+    const item = selectedSprint.items.find((candidate) => candidate.id === cardId);
+    const boardStatus = scrumToBoardStatus(toStatus);
+    if (!item || !boardStatus) {
+      return { ok: false, title: "Movimiento no aplicado", text: "No fue posible resolver la card o el destino.", tone: "warning" as const };
+    }
     moveItemMutation.mutate(
       {
         sprintId: selectedSprint.id,
         itemId: item.id,
-        toStatus,
+        toStatus: boardStatus,
         order,
         expectedVersion: item.version,
       },
       {
-        onSuccess: () => setFeedback({ tone: "success", title: `Card movida a ${boardLabels[toStatus]}` }),
+        onSuccess: () => setFeedback({ tone: "success", title: `Card movida a ${boardLabels[boardStatus]}` }),
         onError: (error) => setFeedback(toFeedback(error, "No se pudo mover card.")),
       },
     );
+
+    return {
+      ok: true,
+      title: "Movimiento enviado",
+      text: `${item.title} se esta guardando en ${boardLabels[boardStatus]}.`,
+      tone: "info" as const,
+      card: sprintItemToScrumCard(item),
+    };
   }
 
   return (
@@ -246,9 +295,14 @@ export function ProjectScrumPage({ projectId }: { projectId?: string }) {
 
           <SprintPlanningPanel
             activeSprint={activeSprint}
+            canOpenSelectedSprint={canOpenSelectedSprint}
             onAdd={addSelectedItems}
             onCancel={cancelSprint}
+            onGoBacklog={() => router.push(`/projects/${projectId}/backlog`)}
+            onMarkReady={markBacklogReady}
+            onSelectAllReady={() => setSelectedBacklogIds(readyBacklog.map((item) => item.id))}
             onStart={startSprint}
+            preparableBacklog={preparableBacklog}
             readyBacklog={readyBacklog}
             selectedBacklogIds={selectedBacklogIds}
             selectedSprint={selectedSprint}
@@ -261,12 +315,19 @@ export function ProjectScrumPage({ projectId }: { projectId?: string }) {
           <Card>
             <CardHeader
               title="Board real"
-              description="Cada movimiento llama al backend con expectedVersion. El fallback accesible usa botones Mover a."
+              description="Abre el sprint para activar el board. Cada movimiento persiste con expectedVersion."
               action={selectedSprint ? <Badge tone="info">{selectedSprint.status}</Badge> : undefined}
             />
             <CardBody>
-              {!selectedSprint ? <p className={styles.muted}>Selecciona o crea un sprint.</p> : null}
-              {selectedSprint ? <SprintBoard sprint={selectedSprint} onMove={moveItem} /> : null}
+              {!selectedSprint ? <p className={styles.muted}>Crea un sprint para planificar cards del backlog.</p> : null}
+              {selectedSprint ? (
+                <RealSprintBoard
+                  onBoardAction={(result) => setFeedback({ tone: result.tone, title: result.title, description: result.text })}
+                  onMoveCard={moveCard}
+                  onOpenCard={(card) => setDetailCardId(card.id)}
+                  sprint={selectedSprint}
+                />
+              ) : null}
             </CardBody>
           </Card>
 
@@ -282,44 +343,99 @@ export function ProjectScrumPage({ projectId }: { projectId?: string }) {
           ) : null}
         </main>
       </div>
+      <SprintCardDetailModal
+        backlogItem={detailBacklogItem}
+        item={detailSprintItem}
+        onOpenChange={(open) => {
+          if (!open) setDetailCardId(null);
+        }}
+        open={Boolean(detailSprintItem)}
+      />
     </div>
   );
 }
 
 function SprintPlanningPanel({
   activeSprint,
+  canOpenSelectedSprint,
   nonReadyCount,
   onAdd,
   onCancel,
+  onGoBacklog,
+  onMarkReady,
+  onSelectAllReady,
   onStart,
+  preparableBacklog,
   readyBacklog,
   selectedBacklogIds,
   selectedSprint,
   setSelectedBacklogIds,
 }: {
   activeSprint?: ProjectSprint;
+  canOpenSelectedSprint: boolean;
   nonReadyCount: number;
   onAdd(): void;
   onCancel(sprint: ProjectSprint): void;
+  onGoBacklog(): void;
+  onMarkReady(item: ProjectBacklogItem): void;
+  onSelectAllReady(): void;
   onStart(sprint: ProjectSprint): void;
+  preparableBacklog: ProjectBacklogItem[];
   readyBacklog: ProjectBacklogItem[];
   selectedBacklogIds: string[];
   selectedSprint?: ProjectSprint;
   setSelectedBacklogIds(ids: string[]): void;
 }) {
+  const selectedCount = selectedBacklogIds.length;
+  const visiblePreparableBacklog = preparableBacklog.slice(0, 8);
+
   return (
     <Card>
-      <CardHeader title="Planning" description="Solo backlog READY puede seleccionarse para sprint." />
+      <CardHeader
+        title="Planificar y abrir"
+        description="Selecciona cards READY, agrégalas al sprint PLANNING y luego ábrelo."
+      />
       <CardBody className={styles.stack}>
-        {!selectedSprint ? <p className={styles.muted}>Selecciona un sprint PLANNING para agregar backlog.</p> : null}
+        {!selectedSprint ? (
+          <div className={styles.emptyAction}>
+            <strong>No hay sprint seleccionado.</strong>
+            <p>Crea un sprint arriba; se seleccionará automáticamente para agregar backlog.</p>
+          </div>
+        ) : null}
         {selectedSprint?.status === "PLANNING" ? (
           <>
+            <div className={styles.planningSummary}>
+              <span>Sprint en planning</span>
+              <strong>{selectedSprint.name}</strong>
+              <small>{selectedSprint.items.length} cards dentro · {readyBacklog.length} READY disponibles</small>
+            </div>
             {readyBacklog.length === 0 ? (
-              <p className={styles.muted}>No hay backlog READY. Ve a Backlog para refinar items antes de planificar.</p>
+              <div className={styles.emptyAction}>
+                <strong>No hay backlog READY.</strong>
+                <p>Prepara cards desde esta vista o entra al Backlog para refinar en detalle.</p>
+                <Button variant="secondary" onClick={onGoBacklog}>
+                  Ir a Backlog
+                </Button>
+              </div>
             ) : null}
-            {nonReadyCount > 0 ? <p className={styles.muted}>{nonReadyCount} items no READY quedan fuera del selector.</p> : null}
+            {readyBacklog.length > 0 ? (
+              <div className={styles.backlogToolbar}>
+                <span>{readyBacklog.length} cards READY disponibles</span>
+                <div>
+                  <Button onClick={onSelectAllReady} size="sm" variant="secondary">
+                    Seleccionar todas
+                  </Button>
+                  <Button onClick={() => setSelectedBacklogIds([])} size="sm" variant="ghost" disabled={selectedCount === 0}>
+                    Limpiar
+                  </Button>
+                </div>
+              </div>
+            ) : null}
             {readyBacklog.map((item) => (
-              <label className={styles.readyItem} key={item.id}>
+              <label
+                className={`${styles.readyItem} ${selectedBacklogIds.includes(item.id) ? styles.readyItemSelected : ""}`}
+                key={item.id}
+              >
                 <input
                   checked={selectedBacklogIds.includes(item.id)}
                   onChange={(event) => {
@@ -337,66 +453,196 @@ function SprintPlanningPanel({
                 </span>
               </label>
             ))}
-            <Button onClick={onAdd} variant="secondary" disabled={selectedBacklogIds.length === 0}>
-              Agregar items READY
+            {visiblePreparableBacklog.length > 0 ? (
+              <div className={styles.prepareList}>
+                <div className={styles.prepareHeader}>
+                  <strong>Preparar desde backlog</strong>
+                  <span>{preparableBacklog.length} UNREFINED</span>
+                </div>
+                {visiblePreparableBacklog.map((item) => (
+                  <div className={styles.prepareItem} key={item.id}>
+                    <span>
+                      <strong>{item.title}</strong>
+                      <small>{item.type} · prioridad {item.priority}</small>
+                    </span>
+                    <Button onClick={() => onMarkReady(item)} size="sm" variant="secondary">
+                      Marcar READY
+                    </Button>
+                  </div>
+                ))}
+                {preparableBacklog.length > visiblePreparableBacklog.length ? (
+                  <p className={styles.muted}>{preparableBacklog.length - visiblePreparableBacklog.length} items más disponibles en Backlog.</p>
+                ) : null}
+              </div>
+            ) : null}
+            {nonReadyCount > preparableBacklog.length ? <p className={styles.muted}>{nonReadyCount - preparableBacklog.length} items ya están reservados, archivados o fuera del selector.</p> : null}
+            <Button onClick={onAdd} variant="secondary" disabled={selectedCount === 0}>
+              {selectedCount > 0 ? `Agregar ${selectedCount} cards al sprint` : "Agregar cards al sprint"}
             </Button>
-            <Button onClick={() => onStart(selectedSprint)} variant="primary" disabled={Boolean(activeSprint)}>
-              Iniciar sprint
+            <Button onClick={() => onStart(selectedSprint)} variant="primary" disabled={!canOpenSelectedSprint}>
+              Abrir sprint
             </Button>
-            {activeSprint ? <p className={styles.muted}>Ya existe sprint activo: {activeSprint.name}</p> : null}
+            {selectedSprint.items.length === 0 ? <p className={styles.muted}>Agrega al menos una card antes de abrir el sprint.</p> : null}
+            {activeSprint && activeSprint.id !== selectedSprint.id ? <p className={styles.muted}>Ya existe sprint activo: {activeSprint.name}</p> : null}
             <Button onClick={() => onCancel(selectedSprint)} variant="secondary">
               Cancelar sprint
             </Button>
           </>
+        ) : null}
+        {selectedSprint?.status === "ACTIVE" ? (
+          <div className={styles.emptyAction}>
+            <strong>Sprint abierto.</strong>
+            <p>El backlog ya está reservado; mueve las cards en el board.</p>
+          </div>
         ) : null}
       </CardBody>
     </Card>
   );
 }
 
-function SprintBoard({
-  onMove,
+function RealSprintBoard({
+  onBoardAction,
+  onMoveCard,
+  onOpenCard,
   sprint,
 }: {
-  onMove(item: ProjectSprintItem, status: ProjectSprintBoardStatus, order?: number): void;
+  onBoardAction(result: { title: string; text: string; tone: "info" | "success" | "warning" | "danger" }): void;
+  onMoveCard(cardId: string, status: ScrumStatus, order?: number): { ok: boolean; title: string; text: string; tone: "info" | "success" | "warning" | "danger"; card?: ScrumCardRecord };
+  onOpenCard(card: ScrumCardRecord): void;
   sprint: ProjectSprint;
 }) {
+  const cards = sprint.items.map(sprintItemToScrumCard);
+  const columns: ScrumBoardColumn[] = sprintStatusOptions.map((option) => ({
+    cards: cards.filter((card) => card.status === option.value),
+    description: option.description,
+    status: option.value,
+    title: option.label,
+  }));
+
   return (
-    <div className={styles.board}>
-      {boardStatuses.map((status) => {
-        const items = sprint.items
-          .filter((item) => item.boardStatus === status)
-          .sort((left, right) => left.order - right.order);
-        return (
-          <section className={styles.column} data-testid={`sprint-column-${status}`} key={status}>
-            <h3>{boardLabels[status]}</h3>
-            {items.length === 0 ? <p className={styles.muted}>Sin cards</p> : null}
-            {items.map((item) => (
-              <article className={styles.card} data-testid={`sprint-card-${item.id}`} key={item.id}>
-                <strong>{item.title}</strong>
-                <p className={styles.muted}>{item.type} · v{item.version}</p>
-                <div className={styles.cardActions}>
-                  {boardStatuses
-                    .filter((candidate) => candidate !== item.boardStatus)
-                    .map((candidate) => (
-                      <Button
-                        key={candidate}
-                        onClick={() => onMove(item, candidate, 0)}
-                        size="sm"
-                        variant="secondary"
-                        disabled={sprint.status !== "ACTIVE"}
-                      >
-                        Mover a {boardLabels[candidate]}
-                      </Button>
-                    ))}
-                </div>
-              </article>
-            ))}
-          </section>
-        );
-      })}
+    <div className={styles.sharedBoard} data-sprint-status={sprint.status}>
+      <SharedScrumBoard
+        columns={columns}
+        onAction={onBoardAction}
+        onMoveCard={onMoveCard}
+        onViewCard={onOpenCard}
+        statusOptions={sprintStatusOptions}
+      />
     </div>
   );
+}
+
+function SprintCardDetailModal({
+  backlogItem,
+  item,
+  onOpenChange,
+  open,
+}: {
+  backlogItem: ProjectBacklogItem | null;
+  item: ProjectSprintItem | null;
+  onOpenChange(open: boolean): void;
+  open: boolean;
+}) {
+  return (
+    <Modal open={open} onOpenChange={onOpenChange}>
+      <ModalOverlay />
+      <ModalContent size="lg" scrollable>
+        <ModalHeader
+          action={<ModalCloseButton />}
+          title={item?.title ?? "Card"}
+          description={item ? `${item.type} · ${boardLabels[item.boardStatus]} · v${item.version}` : undefined}
+        />
+        <ModalBody className={styles.detailBody}>
+          {item ? (
+            <>
+              <section className={styles.detailSection}>
+                <span>Descripcion</span>
+                <p>{item.description || "Sin descripcion."}</p>
+              </section>
+              <div className={styles.detailGrid}>
+                <DetailMetric label="Prioridad" value={String(item.priority)} />
+                <DetailMetric label="Estimate" value={formatEstimate(item.estimate)} />
+                <DetailMetric label="Estado board" value={boardLabels[item.boardStatus]} />
+                <DetailMetric label="Backlog version" value={String(item.sourceBacklogVersion)} />
+              </div>
+              {backlogItem?.acceptanceCriteria.length ? (
+                <section className={styles.detailSection}>
+                  <span>Criterios de aceptacion</span>
+                  <ul>
+                    {backlogItem.acceptanceCriteria.map((criterion) => (
+                      <li key={criterion}>{criterion}</li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+              <section className={styles.detailSection}>
+                <span>Trazabilidad</span>
+                <p>{backlogItem ? `${backlogItem.milestoneTitle} · ${backlogItem.epicTitle}` : "Backlog fuente no disponible en la respuesta actual."}</p>
+              </section>
+            </>
+          ) : null}
+        </ModalBody>
+      </ModalContent>
+    </Modal>
+  );
+}
+
+function DetailMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className={styles.detailMetric}>
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
+}
+
+function sprintItemToScrumCard(item: ProjectSprintItem): ScrumCardRecord {
+  return {
+    createdAt: item.createdAt ?? new Date().toISOString(),
+    description: item.description,
+    estimate: parseEstimateValue(item.estimate),
+    id: item.id,
+    order: item.order,
+    owner: item.updatedBy,
+    priority: priorityToScrumPriority(item.priority),
+    projectId: item.projectId,
+    status: boardToScrumStatus(item.boardStatus),
+    title: item.title,
+  };
+}
+
+function boardToScrumStatus(status: ProjectSprintBoardStatus): ScrumStatus {
+  if (status === "TO_DO") return "todo";
+  if (status === "IN_PROGRESS") return "inProgress";
+  if (status === "REVIEW") return "review";
+  if (status === "BLOCKED") return "blocked";
+  return "done";
+}
+
+function scrumToBoardStatus(status: ScrumStatus): ProjectSprintBoardStatus | null {
+  if (status === "todo") return "TO_DO";
+  if (status === "inProgress") return "IN_PROGRESS";
+  if (status === "review") return "REVIEW";
+  if (status === "blocked") return "BLOCKED";
+  if (status === "done") return "DONE";
+  return null;
+}
+
+function priorityToScrumPriority(priority: number): ScrumPriority {
+  if (priority <= 1) return "high";
+  if (priority <= 3) return "medium";
+  return "low";
+}
+
+function parseEstimateValue(estimate: Record<string, unknown>) {
+  const value = estimate.value;
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function formatEstimate(estimate: Record<string, unknown>) {
+  const value = parseEstimateValue(estimate);
+  const unit = typeof estimate.unit === "string" ? estimate.unit : "POINTS";
+  return value ? `${value} ${unit.toLowerCase()}` : "Sin estimate";
 }
 
 function resolveSelectedSprint(sprints: ProjectSprint[], selectedId: string) {

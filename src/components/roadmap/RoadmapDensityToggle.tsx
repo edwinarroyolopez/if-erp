@@ -1,8 +1,9 @@
 "use client";
 
 import styles from "./roadmap.module.css";
+import type { RoadmapDensity } from "./roadmap-layout";
 
-export type RoadmapDensity = "comfortable" | "dense";
+export type { RoadmapDensity };
 
 export function RoadmapDensityToggle({
   density,

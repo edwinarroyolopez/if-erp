@@ -1,4 +1,5 @@
 import type { ProjectBacklogItemStatus } from "@/services/api/api-contracts";
+import { Badge } from "@/components/ui/badge";
 import styles from "./ProjectBacklogPage.module.css";
 
 const labels: Record<ProjectBacklogItemStatus, string> = {
@@ -14,8 +15,15 @@ export function BacklogStatusBadge({
   status: ProjectBacklogItemStatus;
 }) {
   return (
-    <span className={styles.statusBadge} data-status={status}>
+    <Badge className={styles.statusBadge} data-status={status} tone={statusTone(status)}>
       {labels[status]}
-    </span>
+    </Badge>
   );
+}
+
+function statusTone(status: ProjectBacklogItemStatus) {
+  if (status === "READY") return "success" as const;
+  if (status === "SELECTED_FOR_SPRINT") return "info" as const;
+  if (status === "ARCHIVED") return "neutral" as const;
+  return "neutral" as const;
 }

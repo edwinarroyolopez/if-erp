@@ -9,6 +9,8 @@ export async function installBacklogFetchMock(page: Page) {
   const roadmapImport = buildRoadmapImport(2);
   const activeRoadmap = createActiveRoadmap(roadmapImport);
   const backlogItems: BacklogItem[] = [];
+  const teamMembers = createTeamMembers();
+  const sprints = createSprints();
 
   await page.route("**/api/v1/**", async (route) => {
     const request = route.request();
@@ -82,6 +84,66 @@ export async function installBacklogFetchMock(page: Page) {
         activeRoadmap,
         items: backlogItems.filter((item) => item.status !== "ARCHIVED"),
       });
+      return;
+    }
+    if (
+      apiPath.endsWith(`/api/v1/projects/${ROADMAP_PROJECT_ID}/team`) &&
+      request.method() === "GET"
+    ) {
+      await fulfillJson(route, {
+        items: teamMembers,
+        capacityUnit: "HOURS_PER_WEEK",
+        activeCapacity: 32,
+      });
+      return;
+    }
+    if (
+      apiPath.endsWith(`/api/v1/projects/${ROADMAP_PROJECT_ID}/sprints`) &&
+      request.method() === "GET"
+    ) {
+      await fulfillJson(route, { items: sprints });
+      return;
+    }
+    const addSprintItemsMatch = apiPath.match(
+      new RegExp(`/api/v1/projects/${ROADMAP_PROJECT_ID}/sprints/([^/]+)/add-items$`),
+    );
+    if (addSprintItemsMatch && request.method() === "POST") {
+      const sprint = sprints.find((candidate) => candidate.id === addSprintItemsMatch[1]);
+      const payload = request.postDataJSON() as { backlogItemIds: string[] };
+      if (!sprint) {
+        await fulfillJson(route, { statusCode: 404, reasonCode: "RESOURCE_NOT_FOUND", message: "Missing sprint" }, 404);
+        return;
+      }
+      for (const backlogItemId of payload.backlogItemIds) {
+        const backlogItem = backlogItems.find((candidate) => candidate.id === backlogItemId);
+        if (!backlogItem || sprint.items.some((item) => item.backlogItemId === backlogItemId)) continue;
+        backlogItem.status = "SELECTED_FOR_SPRINT";
+        backlogItem.version += 1;
+        sprint.items.push(createSprintItem(sprint.id, backlogItem, sprint.items.length));
+      }
+      sprint.version += 1;
+      await fulfillJson(route, sprint, 201);
+      return;
+    }
+    const removeSprintItemMatch = apiPath.match(
+      new RegExp(`/api/v1/projects/${ROADMAP_PROJECT_ID}/sprints/([^/]+)/remove-item$`),
+    );
+    if (removeSprintItemMatch && request.method() === "POST") {
+      const sprint = sprints.find((candidate) => candidate.id === removeSprintItemMatch[1]);
+      const payload = request.postDataJSON() as { itemId: string; expectedVersion: number };
+      const sprintItem = sprint?.items.find((candidate) => candidate.id === payload.itemId);
+      if (!sprint || !sprintItem || sprintItem.version !== payload.expectedVersion) {
+        await fulfillJson(route, { statusCode: 409, reasonCode: "RESOURCE_STATE_CONFLICT", message: "Sprint item version conflict", requestId: "req-backlog-error" }, 409, { "x-request-id": "req-backlog-error" });
+        return;
+      }
+      sprint.items = sprint.items.filter((candidate) => candidate.id !== payload.itemId);
+      sprint.version += 1;
+      const backlogItem = backlogItems.find((candidate) => candidate.id === sprintItem.backlogItemId);
+      if (backlogItem) {
+        backlogItem.status = "READY";
+        backlogItem.version += 1;
+      }
+      await fulfillJson(route, sprint, 201);
       return;
     }
     if (
@@ -245,13 +307,73 @@ type BacklogItem = Omit<BacklogCandidate, "alreadyImported" | "status"> & {
   id: string;
   organizationId: string;
   projectId: string;
-  status: "UNREFINED" | "READY" | "ARCHIVED";
+  status: "UNREFINED" | "READY" | "SELECTED_FOR_SPRINT" | "ARCHIVED";
+  assigneeId?: string;
   version: number;
   createdBy: string;
   updatedBy: string;
   createdAt: string;
   updatedAt: string;
   archivedAt?: string;
+};
+
+type TeamMember = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  userId?: string;
+  displayName: string;
+  email?: string;
+  role: string;
+  capacity: number;
+  capacityUnit: "HOURS_PER_WEEK";
+  status: "PLANNED" | "ACTIVE" | "INACTIVE";
+  version: number;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type Sprint = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  name: string;
+  goal: string;
+  status: "PLANNING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+  active: boolean;
+  version: number;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  items: SprintItem[];
+};
+
+type SprintItem = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  sprintId: string;
+  backlogItemId: string;
+  roadmapId: string;
+  roadmapVersionId: string;
+  milestoneId: string;
+  epicId: string;
+  title: string;
+  description: string;
+  type: string;
+  priority: number;
+  estimate: Record<string, unknown>;
+  boardStatus: "TO_DO";
+  order: number;
+  version: number;
+  sourceBacklogVersion: number;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 function createActiveRoadmap(
@@ -298,6 +420,79 @@ function createActiveRoadmap(
     createdBy: "user-1",
     createdAt: "2026-06-25T12:00:00.000Z",
     updatedAt: "2026-06-25T12:00:00.000Z",
+  };
+}
+
+function createTeamMembers(): TeamMember[] {
+  return [
+    {
+      id: "membership-1",
+      organizationId: "org-1",
+      projectId: ROADMAP_PROJECT_ID,
+      userId: "user-1",
+      displayName: "Ops User",
+      email: "ops@inflightos.test",
+      role: "PROJECT_LEAD",
+      capacity: 32,
+      capacityUnit: "HOURS_PER_WEEK",
+      status: "ACTIVE",
+      version: 1,
+      createdBy: "user-1",
+      updatedBy: "user-1",
+      createdAt: "2026-06-25T12:00:00.000Z",
+      updatedAt: "2026-06-25T12:00:00.000Z",
+    },
+  ];
+}
+
+function createSprints(): Sprint[] {
+  return [
+    {
+      id: "sprint-active-1",
+      organizationId: "org-1",
+      projectId: ROADMAP_PROJECT_ID,
+      name: "P1 Reconocimiento",
+      goal: "Validar backlog operativo",
+      status: "PLANNING",
+      active: false,
+      version: 1,
+      createdBy: "user-1",
+      updatedBy: "user-1",
+      createdAt: "2026-06-25T12:00:00.000Z",
+      updatedAt: "2026-06-25T12:00:00.000Z",
+      items: [],
+    },
+  ];
+}
+
+function createSprintItem(
+  sprintId: string,
+  backlogItem: BacklogItem,
+  order: number,
+): SprintItem {
+  return {
+    id: `sprint-item-${backlogItem.id}`,
+    organizationId: backlogItem.organizationId,
+    projectId: backlogItem.projectId,
+    sprintId,
+    backlogItemId: backlogItem.id,
+    roadmapId: backlogItem.roadmapId,
+    roadmapVersionId: backlogItem.roadmapVersionId,
+    milestoneId: backlogItem.milestoneId,
+    epicId: backlogItem.epicId,
+    title: backlogItem.title,
+    description: backlogItem.description,
+    type: backlogItem.type,
+    priority: backlogItem.priority,
+    estimate: backlogItem.estimate,
+    boardStatus: "TO_DO",
+    order,
+    version: 1,
+    sourceBacklogVersion: backlogItem.version,
+    createdBy: "user-1",
+    updatedBy: "user-1",
+    createdAt: "2026-06-25T12:20:00.000Z",
+    updatedAt: "2026-06-25T12:20:00.000Z",
   };
 }
 

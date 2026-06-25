@@ -3,17 +3,19 @@
 import type { KeyboardEvent } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { ScrumCardRecord, ScrumStatus } from "@/components/scrum/types";
+import type { ScrumCardRecord, ScrumStatus, ScrumStatusOption } from "@/components/scrum/types";
 import { ScrumCard } from "./ScrumCard";
 
 type SortableScrumCardProps = {
   card: ScrumCardRecord;
   onStatusChange: (cardId: string, status: ScrumStatus) => void;
+  onViewCard?: (card: ScrumCardRecord) => void;
   onHandleKeyDown: (event: KeyboardEvent<HTMLButtonElement>, card: ScrumCardRecord) => void;
   selected?: boolean;
+  statusOptions?: ScrumStatusOption[];
 };
 
-export function SortableScrumCard({ card, onHandleKeyDown, onStatusChange, selected = false }: SortableScrumCardProps) {
+export function SortableScrumCard({ card, onHandleKeyDown, onStatusChange, onViewCard, selected = false, statusOptions }: SortableScrumCardProps) {
   const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
     id: card.id,
     data: {
@@ -37,7 +39,9 @@ export function SortableScrumCard({ card, onHandleKeyDown, onStatusChange, selec
         }}
         dragging={isDragging}
         onStatusChange={onStatusChange}
+        onViewCard={onViewCard}
         selected={selected}
+        statusOptions={statusOptions}
       />
     </div>
   );

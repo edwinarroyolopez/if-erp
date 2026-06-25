@@ -561,6 +561,22 @@ export function moveProjectSprintItem(
   });
 }
 
+export function removeProjectSprintItem(
+  projectId: string,
+  sprintId: string,
+  input: { itemId: string; expectedVersion: number },
+) {
+  return apiRequest<ProjectSprint>({
+    path: `/projects/${projectId}/sprints/${sprintId}/remove-item`,
+    method: "POST",
+    body: input,
+    headers: {
+      "Idempotency-Key": `sprint-remove-item-${createRequestId()}`,
+    },
+    schema: projectSprintSchema,
+  });
+}
+
 export function createProject(input: CreateProjectInput) {
   return apiRequest({
     path: "/projects",

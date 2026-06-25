@@ -22,13 +22,25 @@ type StoredScrumState = {
 };
 
 export function useLocalScrumBoardState() {
-  const [initialState] = useState(readStoredScrumState);
+  const [initialState] = useState(createDefaultScrumState);
   const [cards, setCards] = useState<ScrumCardRecord[]>(initialState.cards);
   const [selectedProjectId, setSelectedProjectId] = useState(initialState.selectedProjectId);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [storedStateLoaded, setStoredStateLoaded] = useState(false);
 
   useEffect(() => {
-    if (!selectedProjectId) {
+    const timeoutId = window.setTimeout(() => {
+      const storedState = readStoredScrumState();
+      setCards(storedState.cards);
+      setSelectedProjectId(storedState.selectedProjectId);
+      setStoredStateLoaded(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    if (!storedStateLoaded || !selectedProjectId) {
       return;
     }
 
@@ -38,7 +50,7 @@ export function useLocalScrumBoardState() {
     };
 
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-  }, [cards, selectedProjectId]);
+  }, [cards, selectedProjectId, storedStateLoaded]);
 
   const selectedProject = localScrumProjects.find((project) => project.id === selectedProjectId) ?? null;
   const projectCards = selectedProject ? cards.filter((card) => card.projectId === selectedProject.id).sort((left, right) => left.order - right.order) : [];
@@ -152,20 +164,21 @@ function createCardId() {
   return `scrum-${Date.now()}`;
 }
 
+function createDefaultScrumState(): StoredScrumState {
+  return {
+    cards: normalizeScrumCards(localScrumCards),
+    selectedProjectId: localScrumProjects[0]?.id ?? "",
+  };
+}
+
 function readStoredScrumState(): StoredScrumState {
   if (typeof window === "undefined") {
-    return {
-      cards: normalizeScrumCards(localScrumCards),
-      selectedProjectId: localScrumProjects[0]?.id ?? "",
-    };
+    return createDefaultScrumState();
   }
 
   const rawState = window.localStorage.getItem(STORAGE_KEY);
   if (!rawState) {
-    return {
-      cards: normalizeScrumCards(localScrumCards),
-      selectedProjectId: localScrumProjects[0]?.id ?? "",
-    };
+    return createDefaultScrumState();
   }
 
   try {
@@ -180,9 +193,6 @@ function readStoredScrumState(): StoredScrumState {
   } catch {
     window.localStorage.removeItem(STORAGE_KEY);
 
-    return {
-      cards: normalizeScrumCards(localScrumCards),
-      selectedProjectId: localScrumProjects[0]?.id ?? "",
-    };
+    return createDefaultScrumState();
   }
 }

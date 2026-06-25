@@ -1,4 +1,4 @@
-export type ScrumStatus = "backlog" | "todo" | "inProgress" | "review" | "done";
+export type ScrumStatus = "backlog" | "todo" | "inProgress" | "review" | "blocked" | "done";
 
 export type ScrumPriority = "low" | "medium" | "high";
 

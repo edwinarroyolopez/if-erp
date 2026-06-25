@@ -137,6 +137,19 @@ export async function installScrumFetchMock(page: Page) {
       });
       return;
     }
+    const backlogItemMatch = apiPath.match(new RegExp(`/api/v1/projects/${SCRUM_PROJECT_ID}/backlog/([^/]+)$`));
+    if (backlogItemMatch && request.method() === "PATCH") {
+      const backlogItem = backlogItems.find((item) => item.id === backlogItemMatch[1]);
+      const payload = request.postDataJSON() as { expectedVersion: number; status?: BacklogStatus };
+      if (!backlogItem || backlogItem.version !== payload.expectedVersion) {
+        await fulfillJson(route, errorPayload("Backlog item version conflict"), 409, { "x-request-id": "req-scrum-error" });
+        return;
+      }
+      if (payload.status) backlogItem.status = payload.status;
+      backlogItem.version += 1;
+      await fulfillJson(route, backlogItem);
+      return;
+    }
     if (apiPath.endsWith(`/api/v1/projects/${SCRUM_PROJECT_ID}/sprints`) && request.method() === "GET") {
       await fulfillJson(route, { items: sprints });
       return;

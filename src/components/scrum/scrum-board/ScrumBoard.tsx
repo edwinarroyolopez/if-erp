@@ -7,18 +7,20 @@ import { parseScrumColumnDropId } from "@/components/scrum/dnd";
 import { ScrumCard } from "@/components/scrum/scrum-card";
 import { ScrumColumn } from "@/components/scrum/scrum-column";
 import type { ScrumActionResult } from "@/modules/design-system/hooks/useScrumBoardState";
-import type { ScrumBoardColumn, ScrumCardRecord, ScrumStatus } from "@/components/scrum/types";
+import type { ScrumBoardColumn, ScrumCardRecord, ScrumStatus, ScrumStatusOption } from "@/components/scrum/types";
 import styles from "./ScrumBoard.module.css";
 
 type ScrumBoardProps = {
   columns: ScrumBoardColumn[];
   onMoveCard: (cardId: string, status: ScrumStatus, index?: number) => ScrumActionResult;
   onAction: (result: ScrumActionResult) => void;
+  onViewCard?: (card: ScrumCardRecord) => void;
+  statusOptions?: ScrumStatusOption[];
 };
 
 type KeyboardPreview = { cardId: string; status: ScrumStatus; index: number };
 
-export function ScrumBoard({ columns, onAction, onMoveCard }: ScrumBoardProps) {
+export function ScrumBoard({ columns, onAction, onMoveCard, onViewCard, statusOptions }: ScrumBoardProps) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -189,13 +191,19 @@ export function ScrumBoard({ columns, onAction, onMoveCard }: ScrumBoardProps) {
               key={column.status}
               onHandleKeyDown={handleHandleKeyDown}
               onStatusChange={handleStatusChange}
+              onViewCard={onViewCard}
               status={column.status}
+              statusOptions={statusOptions ?? columns.map((columnOption) => ({
+                description: columnOption.description,
+                label: columnOption.title,
+                value: columnOption.status,
+              }))}
               title={column.title}
             />
           ))}
         </div>
         <DragOverlay dropAnimation={prefersReducedMotion ? null : undefined}>
-          {activeCard ? <ScrumCard card={activeCard} dragging overlay onStatusChange={() => undefined} selected /> : null}
+          {activeCard ? <ScrumCard card={activeCard} dragging overlay onStatusChange={() => undefined} selected statusOptions={statusOptions} /> : null}
         </DragOverlay>
       </DndContext>
     </>
